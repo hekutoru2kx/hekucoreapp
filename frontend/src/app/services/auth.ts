@@ -179,6 +179,7 @@ export class Auth {
       email: res.email,
       userName: res.userName,
       mustChangePassword: res.mustChangePassword,
+      preferredTheme: res.preferredTheme,
       preferredLanguage: res.preferredLanguage
     }));
   }
