@@ -231,14 +231,14 @@ public async Task UpsertPersonAsync(string userId, UpsertPersonRequest request)
             FirstName = request.FirstName,
             LastName = request.LastName,
             Birthday = request.Birthday,
-            DocumentType = request.DocumentType != null ? Enum.Parse<DocumentType>(request.DocumentType) : null,
+            DocumentType = !string.IsNullOrEmpty(request.DocumentType) ? Enum.Parse<DocumentType>(request.DocumentType) : null,
             DocumentId = string.IsNullOrEmpty(request.DocumentId) ? null : request.DocumentId,
             Phone = string.IsNullOrEmpty(request.Phone) ? null : request.Phone,
             PhoneExtension = string.IsNullOrEmpty(request.PhoneExtension) ? null : request.PhoneExtension,
             Email = string.IsNullOrEmpty(request.Email) ? null : request.Email,
             Address = string.IsNullOrEmpty(request.Address) ? null : request.Address,
             PostalCode = string.IsNullOrEmpty(request.PostalCode) ? null : request.PostalCode,
-            Gender = request.Gender != null ? Enum.Parse<Gender>(request.Gender) : null,
+            Gender = !string.IsNullOrEmpty(request.Gender) ? Enum.Parse<Gender>(request.Gender) : null,
             CountryId = request.CountryId,
             StateId = request.StateId,
             CityId = request.CityId
@@ -256,14 +256,14 @@ public async Task UpsertPersonAsync(string userId, UpsertPersonRequest request)
         person.FirstName = request.FirstName;
         person.LastName = request.LastName;
         person.Birthday = request.Birthday;
-        person.DocumentType = request.DocumentType != null ? Enum.Parse<DocumentType>(request.DocumentType) : null;
+        person.DocumentType = !string.IsNullOrEmpty(request.DocumentType) ? Enum.Parse<DocumentType>(request.DocumentType) : null;
         person.DocumentId = string.IsNullOrEmpty(request.DocumentId) ? null : request.DocumentId;
         person.Phone = string.IsNullOrEmpty(request.Phone) ? null : request.Phone;
         person.PhoneExtension = string.IsNullOrEmpty(request.PhoneExtension) ? null : request.PhoneExtension;
         person.Email = string.IsNullOrEmpty(request.Email) ? null : request.Email;
         person.Address = string.IsNullOrEmpty(request.Address) ? null : request.Address;
         person.PostalCode = string.IsNullOrEmpty(request.PostalCode) ? null : request.PostalCode;
-        person.Gender = request.Gender != null ? Enum.Parse<Gender>(request.Gender) : null;
+        person.Gender = !string.IsNullOrEmpty(request.Gender) ? Enum.Parse<Gender>(request.Gender) : null;
         person.CountryId = request.CountryId;
         person.StateId = request.StateId;
         person.CityId = request.CityId;

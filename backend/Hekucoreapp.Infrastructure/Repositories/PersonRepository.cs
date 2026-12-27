@@ -144,7 +144,7 @@ public class PersonRepository : IPersonRepository
         person.FirstName = request.FirstName;
         person.LastName = request.LastName;
         person.Birthday = request.Birthday;
-        person.DocumentType = request.DocumentType != null
+        person.DocumentType = !string.IsNullOrEmpty(request.DocumentType)
             ? Enum.Parse<DocumentType>(request.DocumentType) : null;
         person.DocumentId = string.IsNullOrEmpty(request.DocumentId) ? null : request.DocumentId;
         person.Phone = string.IsNullOrEmpty(request.Phone) ? null : request.Phone;
@@ -152,7 +152,7 @@ public class PersonRepository : IPersonRepository
         person.Email = string.IsNullOrEmpty(request.Email) ? null : request.Email;
         person.Address = string.IsNullOrEmpty(request.Address) ? null : request.Address;
         person.PostalCode = string.IsNullOrEmpty(request.PostalCode) ? null : request.PostalCode;
-        person.Gender = request.Gender != null
+        person.Gender = !string.IsNullOrEmpty(request.Gender)
             ? Enum.Parse<Gender>(request.Gender) : null;
         person.CountryId = request.CountryId;
         person.StateId = request.StateId;
