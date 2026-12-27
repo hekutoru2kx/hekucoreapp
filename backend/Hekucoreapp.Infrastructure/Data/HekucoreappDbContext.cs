@@ -91,6 +91,10 @@ public class HekucoreappDbContext : IdentityDbContext<ApplicationUser>
         modelBuilder.Entity<Person>(entity =>
         {
             entity.HasKey(p => p.Id);
+            // A birthday is a plain date with no time zone: it arrives as "yyyy-MM-dd", so it is
+            // Kind=Unspecified, which Npgsql refuses to write to its default "timestamp with
+            // time zone". Any new date-only field sent that way needs this same mapping.
+            entity.Property(p => p.Birthday).HasColumnType("timestamp without time zone");
             entity.HasIndex(p => new { p.DocumentType, p.DocumentId })
                 .IsUnique()
                 .HasFilter("document_type IS NOT NULL AND document_id IS NOT NULL");
