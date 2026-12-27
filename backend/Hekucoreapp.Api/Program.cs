@@ -123,7 +123,12 @@ builder.Services.AddScoped<IContentRepository, ContentRepository>();
 builder.Services.AddScoped<IContentPartitionResolver, GlobalContentPartitionResolver>();
 builder.Services.AddScoped<IContentAccessPolicy, PersonContentAccessPolicy>();
 if (string.Equals(builder.Configuration["ContentStorage:Provider"], "AzureBlob", StringComparison.OrdinalIgnoreCase))
+{
+    // One client for the app's lifetime (thread-safe, reuses its HTTP pipeline); the storage
+    // class itself stays scoped because its partition resolver is scoped.
+    builder.Services.AddSingleton(sp => AzureBlobContentStorage.CreateContainerClient(sp.GetRequiredService<IConfiguration>()));
     builder.Services.AddScoped<IContentStorage, AzureBlobContentStorage>();
+}
 else
     builder.Services.AddScoped<IContentStorage, LocalDiskContentStorage>();
 
