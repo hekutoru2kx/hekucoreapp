@@ -183,7 +183,13 @@ builder.Services.AddAuthorization(options =>
 // database answers; otherwise 503. Meant for App Service's Health check feature and the CI
 // post-deploy smoke test.
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<HekucoreappDbContext>("database");
+    // A real query, not just a connection: Supabase pauses a free project after about a week without
+    // queries, so an external daily call to /health also keeps the database awake.
+    .AddDbContextCheck<HekucoreappDbContext>("database", customTestQuery: async (db, cancellationToken) =>
+    {
+        await db.Users.AnyAsync(cancellationToken);
+        return true;
+    });
 
 var app = builder.Build();
 
