@@ -1,4 +1,5 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -17,7 +18,8 @@ import { MatDividerModule } from '@angular/material/divider';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Admin, UserListItem } from '../../../services/admin';
 import { Roles } from '../../../services/role-management';
-import { debounceTime, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
+import { LatestRequest } from '../../../shared/latest-request';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { PersonItem } from '../person-management/person-management';
@@ -53,6 +55,9 @@ export class UserManagement implements OnInit {
   private adminService = inject(Admin);
   private rolesService = inject(Roles);
   private fb = inject(FormBuilder);
+  private destroyRef = inject(DestroyRef);
+  private listRequest = new LatestRequest();
+  private personSearchRequest = new LatestRequest();
   private transloco = inject(TranslocoService);
   private http = inject(HttpClient);
   private dialog = inject(MatDialog);
@@ -115,17 +120,17 @@ export class UserManagement implements OnInit {
   ngOnInit(): void {
     this.table.restore();
 
-    this.searchSubject.pipe(debounceTime(400)).subscribe(() => {
+    this.searchSubject.pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.table.pageIndex = 0;
       this.loadUsers();
     });
 
-    this.searchControl.valueChanges.subscribe(val => this.searchSubject.next(val || ''));
-    this.roleFilterControl.valueChanges.subscribe(() => {
+    this.searchControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(val => this.searchSubject.next(val || ''));
+    this.roleFilterControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.table.pageIndex = 0;
       this.loadUsers();
     });
-    this.statusFilterControl.valueChanges.subscribe(() => {
+    this.statusFilterControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.table.pageIndex = 0;
       this.loadUsers();
     });
@@ -133,10 +138,10 @@ export class UserManagement implements OnInit {
     this.loadUsers();
     this.loadAvailableRoles();
 
-    this.personSearchSubject.pipe(debounceTime(400)).subscribe(() => {
+    this.personSearchSubject.pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.searchPersons();
     });
-    this.personSearch.valueChanges.subscribe(val =>
+    this.personSearch.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(val =>
       this.personSearchSubject.next(val || ''));
   }
 
@@ -145,7 +150,7 @@ export class UserManagement implements OnInit {
   }
 
   loadUsers(): void {
-    this.adminService.getUsers({
+    this.listRequest.run(this.adminService.getUsers({
       page: this.table.page,
       pageSize: this.table.pageSize,
       sortBy: this.table.sortActive,
@@ -153,7 +158,7 @@ export class UserManagement implements OnInit {
       search: this.searchControl.value || undefined,
       roleFilter: this.roleFilterControl.value || undefined,
       statusFilter: this.statusFilterControl.value ?? undefined
-    }).subscribe({
+    }), {
       next: (data) => {
         this.users.set(data.items);
         this.totalCount.set(data.totalCount);
@@ -244,7 +249,7 @@ export class UserManagement implements OnInit {
     if (this.personSearch.value)
       params = params.set('search', this.personSearch.value);
 
-    this.http.get<any>(`${environment.apiUrl}/person`, { params }).subscribe({
+    this.personSearchRequest.run(this.http.get<any>(`${environment.apiUrl}/person`, { params }), {
       next: (data) => this.persons.set(data.items)
     });
   }

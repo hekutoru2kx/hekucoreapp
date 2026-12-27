@@ -1,4 +1,5 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
@@ -15,7 +16,8 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Auth } from '../../../services/auth';
 import { environment } from '../../../../environments/environment';
-import { debounceTime, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
+import { LatestRequest } from '../../../shared/latest-request';
 import { PersonForm, PersonFormData } from '../../../components/person-form/person-form';
 import { ColumnReorder } from '../../../components/column-reorder/column-reorder';
 import { DataTableController } from '../../../shared/data-table-controller';
@@ -81,6 +83,8 @@ export class PersonManagement implements OnInit {
   private http = inject(HttpClient);
   protected auth = inject(Auth);
   private fb = inject(FormBuilder);
+  private destroyRef = inject(DestroyRef);
+  private listRequest = new LatestRequest();
   private transloco = inject(TranslocoService);
 
   editingPersonFormData = signal<PersonFormData | null>(null);
@@ -129,12 +133,12 @@ export class PersonManagement implements OnInit {
   ngOnInit(): void {
     this.table.restore();
 
-    this.searchSubject.pipe(debounceTime(400)).subscribe(() => {
+    this.searchSubject.pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.table.pageIndex = 0;
       this.loadPersons();
     });
 
-    this.searchControl.valueChanges.subscribe(val => this.searchSubject.next(val || ''));
+    this.searchControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(val => this.searchSubject.next(val || ''));
     this.loadPersons();
   }
 
@@ -149,7 +153,7 @@ export class PersonManagement implements OnInit {
     if (this.searchControl.value)
       params = params.set('search', this.searchControl.value);
 
-    this.http.get<PagedPersonResult>(`${environment.apiUrl}/person`, { params }).subscribe({
+    this.listRequest.run(this.http.get<PagedPersonResult>(`${environment.apiUrl}/person`, { params }), {
       next: (data) => {
         this.persons.set(data.items);
         this.totalCount.set(data.totalCount);
