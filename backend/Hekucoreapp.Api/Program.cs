@@ -178,6 +178,12 @@ builder.Services.AddAuthorization(options =>
             options.AddPolicy($"{module}.{action}", policy => policy.RequireClaim(module, action));
 });
 
+// GET /health: anonymous, plain "Healthy"/"Unhealthy" body (no details leak). 200 only when the
+// database answers; otherwise 503. Meant for App Service's Health check feature and the CI
+// post-deploy smoke test.
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<HekucoreappDbContext>("database");
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -194,6 +200,7 @@ app.UseMiddleware<Hekucoreapp.Api.Middleware.ActiveUserMiddleware>();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapControllers();
+app.MapHealthChecks(Hekucoreapp.Api.HealthCheckEndpoint.Path).AllowAnonymous();
 
 // Angular client-side routing: a request for a route like /profile or /admin/roles only exists
 // in the SPA's router, not as a server-side file or endpoint. The initial load (or any in-app
