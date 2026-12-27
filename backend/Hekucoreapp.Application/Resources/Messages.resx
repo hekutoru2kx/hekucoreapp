@@ -136,4 +136,10 @@
 <data name="LoggingSettingsNotFound" xml:space="preserve">
   <value>Logging settings not found</value>
 </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>The data could not be saved. Check the information and try again.</value>
+  </data>
+  <data name="SaveFailedDuplicate" xml:space="preserve">
+    <value>A record with that data already exists.</value>
+  </data>
 </root>

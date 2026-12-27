@@ -136,4 +136,10 @@
   <data name="LoggingSettingsNotFound" xml:space="preserve">
     <value>Configuración de registro no encontrada</value>
   </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>No se pudieron guardar los datos. Revisa la información e inténtalo de nuevo.</value>
+  </data>
+  <data name="SaveFailedDuplicate" xml:space="preserve">
+    <value>Ya existe un registro con esos datos.</value>
+  </data>
 </root>

@@ -80,6 +80,7 @@ builder.Services.AddDbContext<HekucoreappDbContext>((serviceProvider, options) =
     options.AddInterceptors(new QueryLoggingInterceptor(
         serviceProvider.GetRequiredService<ICategoryLogger>(),
         serviceProvider.GetRequiredService<IHostEnvironment>()));
+    options.AddInterceptors(ActivatorUtilities.CreateInstance<SaveErrorInterceptor>(serviceProvider));
 });
 
 // Identity
