@@ -6,8 +6,6 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
 
 ## Pending
 
-- [ ] **Verify by hand after the deploy: the fixes of 2026-12-26** — once the commits below marked 2026-12-26 are pushed (check with `git log origin/main`): (1) edit a test person's birthday, save and reload; the date must be the same. (2) with the screen in Spanish, choose a PDF as profile photo; the message must be in Spanish.
-
 - [ ] **Decide: "Idioma preferido" has no visible effect** — found 2026-12-26. The profile setting never changes the screen language (the app always opens in Spanish; only the navbar button switches it), and since that day it is only a fallback for server messages. **Open question for the user:** apply it to the screen at sign-in (and save it when the navbar button is used), or remove the setting? If applied, change the "en" default first, or every existing user would suddenly see English. Same in all 4 repos.
 
 - [ ] **Unexpected technical errors can still reach the user in English** — found 2026-12-26. Controllers answer `BadRequest(ex.Message)` for every exception. Failed saves are now translated, but other unexpected ones (network, parsing, code errors) still show internal text. Fix idea: a dedicated exception type for messages meant for users, and a generic translated message for everything else. Same in all 4 repos.
@@ -35,6 +33,8 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
 - [ ] **Signed-license-file tech enforcement for the core** — Héctor decided (2026-09-02) to add software licensing / entitlement enforcement to the hekucoreapp core, postponed until the core has a complete feature set. Technical design is agreed (don't re-litigate): offline signed license file (`{ payload, signature, alg:"RS256", kid }`), private `LicenseGen` CLI holds the RSA-2048 key, in-app verifier ships only the embedded public key; `LicenseClaims` record in Domain, `ILicenseService`/`FileLicenseService` singleton in Infrastructure verifying once at startup; `LicenseEnforcementMiddleware` beside `ActiveUserMiddleware` (402 on Missing/Invalid/Expired, `X-License-Warning` on Grace), module gating via the `PermissionCatalog.Modules` authorization loop, seat check in `UserManagementService`, `GET /api/license` for the frontend; ship disabled/log-only until deliberately flipped on. Full design: `d--hekucoreapp` memory `project_licensing_enforcement_todo`. Legal license model deliberately left open. _Trigger: the core stabilises / a product built on it needs a monetization path._
 
 ## Done
+
+- [x] **Verified by the user in production (2026-12-26)** — the person-saving and message-language fixes listed below were deployed and checked by hand without issues.
 
 - [x] **Fixed: a person could not be saved with a birthday (2026-12-26, commit 027ceca, reported by the user)** — `persons.birthday` was "timestamp with time zone", and Npgsql refuses to write a date without a time zone there. The form sends a plain "yyyy-MM-dd". gestamind and hekutenantcoreapp fixed this on 2026-07-28; this repo never got it. Migration `StoreBirthdayWithoutTimeZone` changes the column with an explicit UTC conversion, so existing birthdays keep their day. **Rule: a new date-only field sent as "yyyy-MM-dd" needs `HasColumnType("timestamp without time zone")`.** Test: `DateColumnMappingTests`. The in-memory test database can't show this error.
 
