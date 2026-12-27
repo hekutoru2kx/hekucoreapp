@@ -36,7 +36,7 @@ public class PersonRepository : IPersonRepository
         if (query.CountryId.HasValue)
             personsQuery = personsQuery.Where(p => p.CountryId == query.CountryId.Value);
 
-        personsQuery = query.SortBy?.ToLower() switch
+        personsQuery = (query.SortBy?.ToLower() switch
         {
             "firstname" => query.SortDirection == "desc"
                 ? personsQuery.OrderByDescending(p => p.FirstName)
@@ -53,7 +53,7 @@ public class PersonRepository : IPersonRepository
             _ => query.SortDirection == "desc"
                 ? personsQuery.OrderByDescending(p => p.LastName)
                 : personsQuery.OrderBy(p => p.LastName)
-        };
+        }).ThenByUniqueKey(x => x.Id, query.SortDirection);
 
         var totalCount = await personsQuery.CountAsync();
 

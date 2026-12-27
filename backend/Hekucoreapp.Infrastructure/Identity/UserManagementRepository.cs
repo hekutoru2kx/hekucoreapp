@@ -60,12 +60,12 @@ public class UserManagementRepository : IUserManagementRepository
             usersQuery = usersQuery.Where(u => u.IsActive == query.StatusFilter.Value);
         }
 
-        usersQuery = query.SortBy?.ToLower() switch
+        usersQuery = (query.SortBy?.ToLower() switch
         {
             "email" => query.SortDirection == "desc" ? usersQuery.OrderByDescending(u => u.Email) : usersQuery.OrderBy(u => u.Email),
             "createdat" => query.SortDirection == "desc" ? usersQuery.OrderByDescending(u => u.CreatedAt) : usersQuery.OrderBy(u => u.CreatedAt),
             _ => query.SortDirection == "desc" ? usersQuery.OrderByDescending(u => u.UserName) : usersQuery.OrderBy(u => u.UserName)
-        };
+        }).ThenByUniqueKey(x => x.Id, query.SortDirection);
 
         var totalCount = await usersQuery.CountAsync();
 
