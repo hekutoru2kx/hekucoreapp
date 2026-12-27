@@ -1,3 +1,4 @@
+using Hekucoreapp.Domain.Exceptions;
 using Hekucoreapp.Application.Interfaces;
 using Hekucoreapp.Application.Resources;
 using Hekucoreapp.Domain.Entities;
@@ -45,7 +46,7 @@ public class UserRoleRepository : IUserRoleRepository
     public async Task GrantRoleAsync(string userId, string roleName)
     {
         var role = await _roleManager.FindByNameAsync(roleName)
-            ?? throw new Exception(_localizer["RoleNotFound"]);
+            ?? throw new UserMessageException(_localizer["RoleNotFound"]);
 
         var alreadyActive = await _context.UserRoleAssignments.AnyAsync(ur =>
             ur.UserId == userId && ur.RoleId == role.Id && ur.RevokedAt == null);
@@ -66,7 +67,7 @@ public class UserRoleRepository : IUserRoleRepository
         {
             if (roleIdByName.ContainsKey(assignment.RoleName)) continue;
             var role = await _roleManager.FindByNameAsync(assignment.RoleName)
-                ?? throw new Exception(_localizer["RoleNotFound"]);
+                ?? throw new UserMessageException(_localizer["RoleNotFound"]);
             roleIdByName[assignment.RoleName] = role.Id;
         }
 

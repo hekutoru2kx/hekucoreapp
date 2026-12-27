@@ -1,3 +1,5 @@
+using Hekucoreapp.Domain.Constants;
+using Hekucoreapp.Domain.Exceptions;
 using Hekucoreapp.Application.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Localization;
@@ -33,11 +35,12 @@ public class UserRepository : IUserRepository
             UserName = request.UserName,
             Email = request.Email,
             EmailConfirmed = request.EmailConfirmed,
+            PreferredLanguage = SupportedLanguages.OfCurrentRequest()
         };
 
         var result = await _userManager.CreateAsync(user, request.Password);
         if (!result.Succeeded)
-            throw new Exception(string.Join(", ", result.Errors.Select(e => e.Description)));
+            throw new UserMessageException(string.Join(", ", result.Errors.Select(e => e.Description)));
 
         return user.Id;
     }
@@ -62,7 +65,7 @@ public class UserRepository : IUserRepository
     public async Task<bool> IsEmailConfirmedAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         return user.EmailConfirmed;
     }
@@ -70,7 +73,7 @@ public class UserRepository : IUserRepository
     public async Task<string> GenerateEmailConfirmationTokenAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         return await _userManager.GenerateEmailConfirmationTokenAsync(user);
     }
@@ -90,7 +93,7 @@ public class UserRepository : IUserRepository
     public async Task AssignRoleAsync(string email, string role)
     {
         var user = await _userManager.FindByEmailAsync(email)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         await _userRoleRepository.GrantRoleAsync(user.Id, role);
     }
@@ -98,36 +101,36 @@ public class UserRepository : IUserRepository
     public async Task<IList<string>> GetRolesAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
         return await _userRoleRepository.GetActiveRoleNamesAsync(user.Id);
     }
 
     public async Task UpdateLanguageAsync(string userId, string language)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
-        user.PreferredLanguage = language;
+        user.PreferredLanguage = SupportedLanguages.Normalize(language);
         await _userManager.UpdateAsync(user);
     }
 
-    public async Task<(string UserName, IList<string> Roles, bool MustChangePassword, string PreferredTheme)> GetUserInfoAsync(string userId)
+    public async Task<(string UserName, IList<string> Roles, bool MustChangePassword, string PreferredTheme, string PreferredLanguage)> GetUserInfoAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         var roles = await _userRoleRepository.GetActiveRoleNamesAsync(userId);
-        return (user.UserName, roles, user.MustChangePassword, user.PreferredTheme);
+        return (user.UserName, roles, user.MustChangePassword, user.PreferredTheme, user.PreferredLanguage);
     }
 
     public async Task ChangePasswordAsync(string userId, string currentPassword, string newPassword)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         var result = await _userManager.ChangePasswordAsync(user, currentPassword, newPassword);
         if (!result.Succeeded)
-            throw new Exception(string.Join(", ", result.Errors.Select(e => e.Description)));
+            throw new UserMessageException(string.Join(", ", result.Errors.Select(e => e.Description)));
 
         user.MustChangePassword = false;
         await _userManager.UpdateAsync(user);
@@ -136,7 +139,7 @@ public class UserRepository : IUserRepository
     public async Task<UserProfileResult> GetProfileAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         var roles = await _userRoleRepository.GetActiveRoleNamesAsync(userId);
 
@@ -154,15 +157,15 @@ public class UserRepository : IUserRepository
     public async Task UpdateProfileAsync(UpdateProfileRequest request)
     {
         var user = await _userManager.FindByIdAsync(request.UserId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         user.Email = request.Email;
-        user.PreferredLanguage = request.PreferredLanguage;
+        user.PreferredLanguage = SupportedLanguages.Normalize(request.PreferredLanguage);
         user.PreferredTheme = request.PreferredTheme;
 
         var result = await _userManager.UpdateAsync(user);
         if (!result.Succeeded)
-            throw new Exception(string.Join(", ", result.Errors.Select(e => e.Description)));
+            throw new UserMessageException(string.Join(", ", result.Errors.Select(e => e.Description)));
     }
 
     public async Task<PersonResult?> GetPersonAsync(string userId)
@@ -199,7 +202,7 @@ public async Task UpsertPersonAsync(string userId, UpsertPersonRequest request)
     var user = await _userManager.Users
         .Include(u => u.Person)
         .FirstOrDefaultAsync(u => u.Id == userId)
-        ?? throw new Exception(_localizer["UserNotFound"]);
+        ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
     if (user.Person == null)
     {
@@ -219,7 +222,7 @@ public async Task UpsertPersonAsync(string userId, UpsertPersonRequest request)
                 && string.Equals(existingPerson.Email, request.Email, StringComparison.OrdinalIgnoreCase);
 
             if (alreadyLinked || !emailMatches)
-                throw new Exception(_localizer["PersonAlreadyExistsCannotLink"]);
+                throw new UserMessageException(_localizer["PersonAlreadyExistsCannotLink"]);
 
             user.PersonId = existingPerson.Id;
             await _userManager.UpdateAsync(user);
@@ -281,7 +284,7 @@ public async Task<PersonMatchResult> CheckExistingPersonAsync(string callerId, s
         return new PersonMatchResult { MatchFound = false };
 
     var caller = await _userManager.FindByIdAsync(callerId)
-        ?? throw new Exception(_localizer["UserNotFound"]);
+        ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
     var parsedType = Enum.Parse<DocumentType>(documentType);
     var existingPerson = await _context.Persons.FirstOrDefaultAsync(p =>
@@ -316,7 +319,7 @@ public async Task<(string UserId, bool IsNewUser)> FindOrCreateGoogleUserAsync(G
     {
         var linkResult = await _userManager.AddLoginAsync(user, new UserLoginInfo(provider, googleUser.Subject, provider));
         if (!linkResult.Succeeded)
-            throw new Exception(string.Join(", ", linkResult.Errors.Select(e => e.Description)));
+            throw new UserMessageException(string.Join(", ", linkResult.Errors.Select(e => e.Description)));
 
         // Signing in through Google proves ownership of the address, so an account that
         // registered with a password but never confirmed becomes confirmed here.
@@ -332,7 +335,7 @@ public async Task<(string UserId, bool IsNewUser)> FindOrCreateGoogleUserAsync(G
     var normalizedEmail = _userManager.NormalizeEmail(googleUser.Email);
     var wasDeleted = await _context.DeletedAccounts.AnyAsync(d => d.NormalizedEmail == normalizedEmail);
     if (wasDeleted)
-        throw new Exception(_localizer["AccountWasDeleted"]);
+        throw new UserMessageException(_localizer["AccountWasDeleted"]);
 
     var baseUserName = googleUser.Email;
     var userName = baseUserName;
@@ -344,16 +347,17 @@ public async Task<(string UserId, bool IsNewUser)> FindOrCreateGoogleUserAsync(G
     {
         UserName = userName,
         Email = googleUser.Email,
-        EmailConfirmed = true
+        EmailConfirmed = true,
+        PreferredLanguage = SupportedLanguages.OfCurrentRequest()
     };
 
     var createResult = await _userManager.CreateAsync(newUser);
     if (!createResult.Succeeded)
-        throw new Exception(string.Join(", ", createResult.Errors.Select(e => e.Description)));
+        throw new UserMessageException(string.Join(", ", createResult.Errors.Select(e => e.Description)));
 
     var addLoginResult = await _userManager.AddLoginAsync(newUser, new UserLoginInfo(provider, googleUser.Subject, provider));
     if (!addLoginResult.Succeeded)
-        throw new Exception(string.Join(", ", addLoginResult.Errors.Select(e => e.Description)));
+        throw new UserMessageException(string.Join(", ", addLoginResult.Errors.Select(e => e.Description)));
 
     return (newUser.Id, true);
 }

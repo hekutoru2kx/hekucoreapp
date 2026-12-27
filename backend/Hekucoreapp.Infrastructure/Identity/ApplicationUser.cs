@@ -1,3 +1,4 @@
+using Hekucoreapp.Domain.Constants;
 using Hekucoreapp.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -10,7 +11,7 @@ public class ApplicationUser : IdentityUser
     public int? PersonId { get; set; }
 
     [Column("preferred_language")]
-    public string PreferredLanguage { get; set; } = "en";
+    public string PreferredLanguage { get; set; } = SupportedLanguages.Default;
 
     [Column("is_active")]
     public bool IsActive { get; set; } = true;

@@ -53,7 +53,7 @@ public class SystemLogsController : ControllerBase
         catch (Exception ex)
         {
             _categoryLogger.LogError(LogCategory.Http, $"Unhandled exception in {nameof(SystemLogsController)}", ex);
-            return BadRequest(ex.Message);
+            return BadRequest(this.UserMessage(ex));
         }
     }
 

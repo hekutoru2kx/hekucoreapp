@@ -10,6 +10,8 @@ public class AuthResponseDto
 
     public string PreferredTheme { get; set; } = "azure";
 
+    public string PreferredLanguage { get; set; } = string.Empty;
+
     // True when registration succeeded but the user must confirm their email before logging
     // in. Token is empty in that case.
     public bool RequiresEmailConfirmation { get; set; }

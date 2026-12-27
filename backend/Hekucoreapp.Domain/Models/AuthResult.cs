@@ -12,6 +12,8 @@ public class AuthResult
 
     public string PreferredTheme { get; set; } = "azure";
 
+    public string PreferredLanguage { get; set; } = string.Empty;
+
     // True when registration succeeded but the account is unconfirmed and email confirmation
     // is required — no token is issued and the client should prompt the user to check their
     // inbox instead of treating this as a logged-in session.

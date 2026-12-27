@@ -42,13 +42,14 @@ public class AuthController : ControllerBase
                 UserName = result.UserName,
                 MustChangePassword = result.MustChangePassword,
                 PreferredTheme = result.PreferredTheme,
+                PreferredLanguage = result.PreferredLanguage,
                 RequiresEmailConfirmation = result.RequiresEmailConfirmation
             });
         }
         catch (Exception ex)
         {
             _categoryLogger.LogError(LogCategory.Http, $"Unhandled exception in {nameof(AuthController)}", ex);
-            return BadRequest(ex.Message);
+            return BadRequest(this.UserMessage(ex));
         }
     }
 
@@ -64,13 +65,14 @@ public class AuthController : ControllerBase
                 Email = result.Email,
                 UserName = result.UserName,
                 MustChangePassword = result.MustChangePassword,
-                PreferredTheme = result.PreferredTheme
+                PreferredTheme = result.PreferredTheme,
+                PreferredLanguage = result.PreferredLanguage
             });
         }
         catch (Exception ex)
         {
             _categoryLogger.LogError(LogCategory.Http, $"Unhandled exception in {nameof(AuthController)}", ex);
-            return BadRequest(ex.Message);
+            return BadRequest(this.UserMessage(ex));
         }
     }
 
@@ -86,13 +88,14 @@ public class AuthController : ControllerBase
                 Email = result.Email,
                 UserName = result.UserName,
                 MustChangePassword = result.MustChangePassword,
-                PreferredTheme = result.PreferredTheme
+                PreferredTheme = result.PreferredTheme,
+                PreferredLanguage = result.PreferredLanguage
             });
         }
         catch (Exception ex)
         {
             _categoryLogger.LogError(LogCategory.Http, $"Unhandled exception in {nameof(AuthController)}", ex);
-            return BadRequest(ex.Message);
+            return BadRequest(this.UserMessage(ex));
         }
     }
 
@@ -107,7 +110,7 @@ public class AuthController : ControllerBase
         catch (Exception ex)
         {
             _categoryLogger.LogError(LogCategory.Http, $"Unhandled exception in {nameof(AuthController)}", ex);
-            return BadRequest(ex.Message);
+            return BadRequest(this.UserMessage(ex));
         }
     }
 
@@ -131,7 +134,7 @@ public class AuthController : ControllerBase
         catch (Exception ex)
         {
             _categoryLogger.LogError(LogCategory.Http, $"Unhandled exception in {nameof(AuthController)}", ex);
-            return BadRequest(ex.Message);
+            return BadRequest(this.UserMessage(ex));
         }
     }
 

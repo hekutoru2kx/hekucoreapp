@@ -1,7 +1,8 @@
-import { Service, effect, inject, signal } from '@angular/core';
+import { Service, effect, inject, signal, untracked } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { jwtDecode } from 'jwt-decode';
+import { TranslocoService } from '@jsverse/transloco';
 import { environment } from '../../environments/environment';
 import { Theme } from './theme';
 
@@ -11,6 +12,7 @@ export interface AuthResponse {
   userName: string;
   mustChangePassword: boolean;
   preferredTheme: string;
+  preferredLanguage: string;
   // Set by /register when the app requires email confirmation: the account exists but is
   // not logged in — token is empty and the user must confirm via the emailed link.
   requiresEmailConfirmation?: boolean;
@@ -21,6 +23,8 @@ export interface CurrentUser {
   userName: string;
   mustChangePassword: boolean;
   preferredTheme: string;
+  // Missing in sessions stored before this field existed; the screen language is then left alone.
+  preferredLanguage?: string;
 }
 
 interface DecodedToken {
@@ -42,6 +46,7 @@ export interface PermissionClaim {
 export class Auth {
   private http = inject(HttpClient);
   private theme = inject(Theme);
+  private transloco = inject(TranslocoService);
   private apiUrl = `${environment.apiUrl}/auth`;
 
   token = signal<string | null>(localStorage.getItem(TOKEN_KEY));
@@ -52,6 +57,12 @@ export class Auth {
     if (user?.preferredTheme) {
       this.theme.setColorTheme(user.preferredTheme as any);
     }
+  });
+
+  // Runs at sign-in and when a stored session is restored, so a reload keeps the language too.
+  private applyPreferredLanguage = effect(() => {
+    const language = this.currentUser()?.preferredLanguage;
+    if (language) untracked(() => this.transloco.setActiveLang(language));
   });
   
   login(email: string, password: string): Observable<AuthResponse> {
@@ -85,6 +96,25 @@ export class Auth {
     this.currentUser.set(null);
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+  }
+
+  // Switches the screen now and, when signed in, remembers it for the next sign-in. A failed save
+  // is ignored on purpose: the screen is already in the language the person asked for.
+  setLanguage(language: string): void {
+    this.transloco.setActiveLang(language);
+    if (!this.currentUser()) return;
+
+    this.updateCurrentUser({ preferredLanguage: language });
+    this.http.put(`${environment.apiUrl}/user/language`, { language }).subscribe({ error: () => {} });
+  }
+
+  updateCurrentUser(changes: Partial<CurrentUser>): void {
+    const current = this.currentUser();
+    if (!current) return;
+
+    const updated = { ...current, ...changes };
+    this.currentUser.set(updated);
+    localStorage.setItem(USER_KEY, JSON.stringify(updated));
   }
 
   isLoggedIn(): boolean {
@@ -141,13 +171,15 @@ export class Auth {
       email: res.email,
       userName: res.userName,
       mustChangePassword: res.mustChangePassword,
-      preferredTheme: res.preferredTheme
+      preferredTheme: res.preferredTheme,
+      preferredLanguage: res.preferredLanguage
     });
     localStorage.setItem(TOKEN_KEY, res.token);
     localStorage.setItem(USER_KEY, JSON.stringify({
       email: res.email,
       userName: res.userName,
-      mustChangePassword: res.mustChangePassword
+      mustChangePassword: res.mustChangePassword,
+      preferredLanguage: res.preferredLanguage
     }));
   }
 

@@ -1,3 +1,4 @@
+using Hekucoreapp.Domain.Exceptions;
 using Hekucoreapp.Application.Interfaces;
 using Hekucoreapp.Domain.Entities;
 using Hekucoreapp.Domain.Models;
@@ -119,7 +120,7 @@ public class UserManagementRepository : IUserManagementRepository
 
         var result = await _userManager.CreateAsync(user, request.Password);
         if (!result.Succeeded)
-            throw new Exception(string.Join(", ", result.Errors.Select(e => e.Description)));
+            throw new UserMessageException(string.Join(", ", result.Errors.Select(e => e.Description)));
 
         if (!string.IsNullOrEmpty(request.Role))
             await _userRoleRepository.GrantRoleAsync(user.Id, request.Role);
@@ -136,7 +137,7 @@ public class UserManagementRepository : IUserManagementRepository
     public async Task AssignRolesAsync(string userId, IList<RoleAssignmentRequest> assignments)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         await _userRoleRepository.AssignRolesAsync(userId, assignments);
     }
@@ -144,7 +145,7 @@ public class UserManagementRepository : IUserManagementRepository
     public async Task<IList<RoleAssignmentResult>> GetRoleAssignmentsAsync(string userId)
     {
         _ = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         return await _userRoleRepository.GetRoleAssignmentsAsync(userId);
     }
@@ -155,7 +156,7 @@ public class UserManagementRepository : IUserManagementRepository
     public async Task DeactivateUserAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         user.IsActive = false;
         await _userManager.UpdateAsync(user);
@@ -164,7 +165,7 @@ public class UserManagementRepository : IUserManagementRepository
     public async Task ActivateUserAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         user.IsActive = true;
         await _userManager.UpdateAsync(user);
@@ -173,13 +174,13 @@ public class UserManagementRepository : IUserManagementRepository
     public async Task ResetPasswordAsync(string userId, string newPassword)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         var token = await _userManager.GeneratePasswordResetTokenAsync(user);
         var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
 
         if (!result.Succeeded)
-            throw new Exception(string.Join(", ", result.Errors.Select(e => e.Description)));
+            throw new UserMessageException(string.Join(", ", result.Errors.Select(e => e.Description)));
 
         user.MustChangePassword = true;
         await _userManager.UpdateAsync(user);
@@ -188,13 +189,13 @@ public class UserManagementRepository : IUserManagementRepository
     public async Task DeleteUserAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         var normalizedEmail = user.NormalizedEmail;
 
         var result = await _userManager.DeleteAsync(user);
         if (!result.Succeeded)
-            throw new Exception(string.Join(", ", result.Errors.Select(e => e.Description)));
+            throw new UserMessageException(string.Join(", ", result.Errors.Select(e => e.Description)));
 
         if (!string.IsNullOrEmpty(normalizedEmail))
         {
@@ -206,18 +207,18 @@ public class UserManagementRepository : IUserManagementRepository
     public async Task LinkPersonAsync(string userId, int personId)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         // Check person exists
         var person = await _context.Persons.FindAsync(personId)
-            ?? throw new Exception(_localizer["PersonNotFound"]);
+            ?? throw new UserMessageException(_localizer["PersonNotFound"]);
 
         // Check person not already linked to another user
         var alreadyLinked = await _userManager.Users
             .AnyAsync(u => u.PersonId == personId && u.Id != userId);
 
         if (alreadyLinked)
-            throw new Exception(_localizer["PersonAlreadyLinkedToAnotherAccount"]);
+            throw new UserMessageException(_localizer["PersonAlreadyLinkedToAnotherAccount"]);
 
         user.PersonId = personId;
         await _userManager.UpdateAsync(user);
@@ -226,7 +227,7 @@ public class UserManagementRepository : IUserManagementRepository
     public async Task UnlinkPersonAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new Exception(_localizer["UserNotFound"]);
+            ?? throw new UserMessageException(_localizer["UserNotFound"]);
 
         user.PersonId = null;
         await _userManager.UpdateAsync(user);

@@ -1,3 +1,4 @@
+using Hekucoreapp.Domain.Exceptions;
 using Hekucoreapp.Application.Interfaces;
 using Hekucoreapp.Application.Resources;
 using Hekucoreapp.Domain.Models;
@@ -23,7 +24,7 @@ public class AppSettingsRepository : IAppSettingsRepository
     public async Task<AppSettingsResult> GetSettingsAsync()
     {
         var settings = await _context.AppSettings.FirstOrDefaultAsync()
-            ?? throw new Exception(_localizer["AppSettingsNotFound"]);
+            ?? throw new UserMessageException(_localizer["AppSettingsNotFound"]);
 
         return new AppSettingsResult
         {
@@ -38,7 +39,7 @@ public class AppSettingsRepository : IAppSettingsRepository
     public async Task UpdateSettingsAsync(UpdateAppSettingsRequest request)
     {
         var settings = await _context.AppSettings.FirstOrDefaultAsync()
-            ?? throw new Exception(_localizer["AppSettingsNotFound"]);
+            ?? throw new UserMessageException(_localizer["AppSettingsNotFound"]);
 
         settings.RequireEmailConfirmation = request.RequireEmailConfirmation;
         settings.ContentMaxBytes = request.ContentMaxBytes;

@@ -1,3 +1,4 @@
+using Hekucoreapp.Domain.Exceptions;
 using Hekucoreapp.Application.DTOs;
 using Hekucoreapp.Application.Interfaces;
 using Hekucoreapp.Domain.Interfaces;
@@ -60,7 +61,7 @@ public class AuthService : IAuthService
             };
         }
 
-        var (_, roles, mustChangePassword, preferredTheme) = await _userRepository.GetUserInfoAsync(userId);
+        var (_, roles, mustChangePassword, preferredTheme, preferredLanguage) = await _userRepository.GetUserInfoAsync(userId);
         var token = await _tokenService.GenerateTokenAsync(new GenerateTokenRequest
         {
             UserId = userId,
@@ -80,20 +81,21 @@ public class AuthService : IAuthService
             UserName = request.UserName,
             Roles = roles,
             MustChangePassword = mustChangePassword,
-            PreferredTheme = preferredTheme
+            PreferredTheme = preferredTheme,
+            PreferredLanguage = preferredLanguage
         };
     }
 
     public async Task<AuthResult> LoginAsync(string email, string password)
     {
         var userId = await _userRepository.ValidateUserAsync(email, password)
-            ?? throw new Exception(_localizer["InvalidCredentials"]);
+            ?? throw new UserMessageException(_localizer["InvalidCredentials"]);
 
         var settings = await _appSettingsRepository.GetSettingsAsync();
         if (settings.RequireEmailConfirmation && !await _userRepository.IsEmailConfirmedAsync(userId))
-            throw new Exception(_localizer["EmailNotConfirmed"]);
+            throw new UserMessageException(_localizer["EmailNotConfirmed"]);
 
-        var (userName, roles, mustChangePassword, preferredTheme) = await _userRepository.GetUserInfoAsync(userId);
+        var (userName, roles, mustChangePassword, preferredTheme, preferredLanguage) = await _userRepository.GetUserInfoAsync(userId);
         var token = await _tokenService.GenerateTokenAsync(new GenerateTokenRequest
         {
             UserId = userId,
@@ -110,7 +112,8 @@ public class AuthService : IAuthService
             UserName = userName,
             Roles = roles,
             MustChangePassword = mustChangePassword,
-            PreferredTheme = preferredTheme
+            PreferredTheme = preferredTheme,
+            PreferredLanguage = preferredLanguage
         };
     }
 
@@ -118,7 +121,7 @@ public class AuthService : IAuthService
     {
         var confirmed = await _userRepository.ConfirmEmailAsync(userId, token);
         if (!confirmed)
-            throw new Exception(_localizer["EmailConfirmationInvalid"]);
+            throw new UserMessageException(_localizer["EmailConfirmationInvalid"]);
     }
 
     // Silent no-op when confirmation isn't required, the address isn't registered, or it's
@@ -149,11 +152,11 @@ public class AuthService : IAuthService
         var googleUser = await _googleTokenValidator.ValidateAsync(idToken);
 
         if (!googleUser.EmailVerified)
-            throw new Exception(_localizer["GoogleEmailNotVerified"]);
+            throw new UserMessageException(_localizer["GoogleEmailNotVerified"]);
 
         var (userId, isNewUser) = await _userRepository.FindOrCreateGoogleUserAsync(googleUser);
 
-        var (userName, roles, mustChangePassword, preferredTheme) = await _userRepository.GetUserInfoAsync(userId);
+        var (userName, roles, mustChangePassword, preferredTheme, preferredLanguage) = await _userRepository.GetUserInfoAsync(userId);
         var token = await _tokenService.GenerateTokenAsync(new GenerateTokenRequest
         {
             UserId = userId,
@@ -176,7 +179,8 @@ public class AuthService : IAuthService
             UserName = userName,
             Roles = roles,
             MustChangePassword = mustChangePassword,
-            PreferredTheme = preferredTheme
+            PreferredTheme = preferredTheme,
+            PreferredLanguage = preferredLanguage
         };
     }
 

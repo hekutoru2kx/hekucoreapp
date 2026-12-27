@@ -1,3 +1,4 @@
+using Hekucoreapp.Domain.Exceptions;
 using Hekucoreapp.Application.Interfaces;
 using Hekucoreapp.Application.Resources;
 using Hekucoreapp.Domain.Entities;
@@ -103,7 +104,7 @@ public class PersonRepository : IPersonRepository
     public async Task UpdatePersonAsync(int personId, UpsertPersonRequest request)
     {
         var person = await _context.Persons.FindAsync(personId)
-            ?? throw new Exception(_localizer["PersonNotFound"]);
+            ?? throw new UserMessageException(_localizer["PersonNotFound"]);
 
         UpdateFromRequest(person, request);
         await _context.SaveChangesAsync();
