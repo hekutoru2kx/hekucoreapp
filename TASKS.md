@@ -32,11 +32,13 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
 
 ## Done
 
-- [x] **Done: a role stays active during its whole expiry day (2026-12-27)** — decision by the user the same day. It used to stop when that day started. `ChosenDay` (Domain/Common) holds the rule and `isDayOver` does the same on the screen. Same in all 4 repos.
+- [x] **Verified by the user in production (2026-12-27)** — person search by full name (also with part of the first name and part of the last name), and a wrong password logged as a Warning with the expected text. Not reported yet: role expiry.
 
-- [x] **Fixed: normal user mistakes are no longer logged as errors (2026-12-27)** — every controller `catch` now calls the shared `LogCaught` (next to `UserErrorExtensions.UserMessage`). A message meant for the user (wrong password, etc.) and a duplicate record are logged as Warning, "Request rejected in ..."; anything else, including other failed saves, stays Error, "Unhandled exception in ...". `SaveFailedException` has a new `IsDuplicate`. Same in all 4 repos.
+- [x] **Done: a role stays active during its whole expiry day (2026-12-27, commit a417dd4)** — decision by the user the same day. It used to stop when that day started. `ChosenDay` (Domain/Common) holds the rule and `isDayOver` does the same on the screen. Same in all 4 repos.
 
-- [x] **Fixed: searching a person by full name found nothing (2026-12-27, ported from gestamind)** — "Jane Doe" was compared as one text against each field. Now each word must match the first name, last name or document.
+- [x] **Fixed: normal user mistakes are no longer logged as errors (2026-12-27, commit a417dd4)** — every controller `catch` now calls the shared `LogCaught` (next to `UserErrorExtensions.UserMessage`). A message meant for the user (wrong password, etc.) and a duplicate record are logged as Warning, "Request rejected in ..."; anything else, including other failed saves, stays Error, "Unhandled exception in ...". `SaveFailedException` has a new `IsDuplicate`. Same in all 4 repos.
+
+- [x] **Fixed: searching a person by full name found nothing (2026-12-27, commit a417dd4, ported from gestamind)** — "Jane Doe" was compared as one text against each field. Now each word must match the first name, last name or document.
 
 - [x] **Fixed: the chosen color theme was lost after reloading the page (2026-12-27, commit 9d4ef18)** — two causes. (1) The session stored at sign-in had no `preferredTheme`. (2) Saving a new theme in the profile left the old one in the stored session, which was then applied again. The profile page now updates the stored session, and `Auth` applies it. Tests in `auth.spec.ts` and `profile.spec.ts`.
 
