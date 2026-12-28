@@ -4,9 +4,9 @@
   <div class="password-warning">
     <mat-icon>warning</mat-icon>
     <span>{{ 'auth.mustChangePassword' | transloco }}</span>
-    <button mat-stroked-button (click)="goToChangePassword()">
+    <a mat-stroked-button routerLink="/change-password">
       {{ 'auth.changePasswordNow' | transloco }}
-    </button>
+    </a>
   </div>
 }
 

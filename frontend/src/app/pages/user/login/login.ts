@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -15,6 +15,7 @@ import { GoogleSignInButton } from '../../../components/google-sign-in-button/go
 @Component({
   selector: 'app-login',
   imports: [
+    RouterLink,
     CommonModule,
     ReactiveFormsModule,
     MatFormFieldModule,
@@ -62,14 +63,6 @@ errorMessage = signal('');
     }
   });
 }
-
-  goToRegister(): void {
-    this.router.navigate(['/register']);
-  }
-
-  goToConfirmEmail(): void {
-    this.router.navigate(['/confirm-email'], { queryParams: { email: this.form.value.email || '' } });
-  }
 
   onGoogleCredential(idToken: string): void {
     this.auth.loginWithGoogle(idToken).subscribe({

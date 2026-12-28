@@ -60,10 +60,10 @@
 
       <div class="password-section">
         <p>{{ 'profile.passwordSection' | transloco }}</p>
-        <button mat-stroked-button (click)="goToChangePassword()">
+        <a mat-stroked-button routerLink="/change-password">
           <mat-icon>lock</mat-icon>
           {{ 'auth.changePasswordTitle' | transloco }}
-        </button>
+        </a>
       </div>
     </mat-card-content>
   </mat-card>

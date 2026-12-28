@@ -43,16 +43,14 @@ describe('App', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('.password-warning')).toBeNull();
   });
 
-  it('shows the password warning, whose button navigates to change it, when the user must change their password', async () => {
+  it('shows the password warning, whose link leads to the page to change it, when the user must change their password', async () => {
     const fixture = TestBed.createComponent(App);
-    const navigate = vi.spyOn(fixture.componentInstance.router, 'navigate').mockResolvedValue(true);
     fixture.componentInstance.auth.currentUser.set(signedInUser({ mustChangePassword: true }));
     await fixture.whenStable();
 
     const warning = (fixture.nativeElement as HTMLElement).querySelector('.password-warning');
     expect(warning).not.toBeNull();
 
-    warning!.querySelector('button')!.click();
-    expect(navigate).toHaveBeenCalledWith(['/change-password']);
+    expect(warning!.querySelector('a')!.getAttribute('href')).toBe('/change-password');
   });
 });

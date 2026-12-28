@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -19,6 +19,7 @@ function passwordsMatchValidator(control: AbstractControl): ValidationErrors | n
 @Component({
   selector: 'app-register',
   imports: [
+    RouterLink,
     CommonModule,
     ReactiveFormsModule,
     MatFormFieldModule,
@@ -67,10 +68,6 @@ export class Register {
         }
       }
     });
-  }
-
-  goToLogin(): void {
-    this.router.navigate(['/login']);
   }
 
   onGoogleCredential(idToken: string): void {

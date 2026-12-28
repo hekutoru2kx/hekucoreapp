@@ -32,7 +32,7 @@
       @if (loginFailed()) {
         <p class="confirm-link">
           {{ 'auth.confirmEmail.notReceived' | transloco }}
-          <a (click)="goToConfirmEmail()">{{ 'auth.confirmEmail.resend' | transloco }}</a>
+          <a routerLink="/confirm-email" [queryParams]="{ email: form.value.email || '' }">{{ 'auth.confirmEmail.resend' | transloco }}</a>
         </p>
       }
 
@@ -41,7 +41,7 @@
 
       <p class="register-link">
         {{ 'auth.noAccount' | transloco }}
-        <a (click)="goToRegister()">{{ 'auth.registerLink' | transloco }}</a>
+        <a routerLink="/register">{{ 'auth.registerLink' | transloco }}</a>
       </p>
     </mat-card-content>
   </mat-card>

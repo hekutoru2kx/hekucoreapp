@@ -1,8 +1,8 @@
 <mat-toolbar>
-  <span class="logo" (click)="goToHome()">
+  <a class="logo" routerLink="/">
     <mat-icon>school</mat-icon>
     Hekucoreapp
-  </span>
+  </a>
 
   <span class="spacer"></span>
 
@@ -32,47 +32,47 @@
 				<span>{{ auth.currentUser()?.email }}</span>
 			</div>
 			<mat-divider></mat-divider>
-      <button mat-menu-item (click)="goToDashboard()">
+      <a mat-menu-item routerLink="/dashboard">
           <mat-icon>apps</mat-icon>
           <span>{{ 'nav.dashboard' | transloco }}</span>
-        </button>
-      <button mat-menu-item (click)="goToProfile()">
+        </a>
+      <a mat-menu-item routerLink="/profile">
         <mat-icon>person</mat-icon>
         <span>{{ 'nav.profile' | transloco }}</span>
-      </button>
+      </a>
       @if (auth.hasClaim('UserManagementPermission', 'Read')) {
-        <button mat-menu-item (click)="goToAdminUsers()">
+        <a mat-menu-item routerLink="/admin/users">
           <mat-icon>person</mat-icon>
           <span>{{ 'nav.adminUsers' | transloco }}</span>
-        </button>
+        </a>
       }
       @if (auth.hasClaim('RolesPermission', 'Read')) {
-        <button mat-menu-item (click)="goToRoles()">
+        <a mat-menu-item routerLink="/admin/roles">
           <mat-icon>admin_panel_settings</mat-icon>
           <span>{{ 'nav.adminRoles' | transloco }}</span>
-        </button>
+        </a>
       }
       @if (auth.hasClaim('PersonsPermission', 'Read')) {
-        <button mat-menu-item (click)="goToPersons()">
+        <a mat-menu-item routerLink="/admin/persons">
           <mat-icon>people</mat-icon>
           <span>{{ 'nav.persons' | transloco }}</span>
-        </button>
+        </a>
       }
       @if (auth.hasClaim('AppSettingsPermission', 'Read')) {
-        <button mat-menu-item (click)="goToSettings()">
+        <a mat-menu-item routerLink="/admin/settings">
           <mat-icon>settings</mat-icon>
           <span>{{ 'nav.settings' | transloco }}</span>
-        </button>
+        </a>
       }
       @if (auth.hasClaim('LoggingSettingsPermission', 'Read')) {
-        <button mat-menu-item (click)="goToLoggingSettings()">
+        <a mat-menu-item routerLink="/admin/logging-settings">
           <mat-icon>tune</mat-icon>
           <span>{{ 'nav.loggingSettings' | transloco }}</span>
-        </button>
-        <button mat-menu-item (click)="goToLogs()">
+        </a>
+        <a mat-menu-item routerLink="/admin/logs">
           <mat-icon>receipt_long</mat-icon>
           <span>{{ 'nav.systemLogs' | transloco }}</span>
-        </button>
+        </a>
       }
 			<button mat-menu-item (click)="logout()">
 				<mat-icon>logout</mat-icon>
@@ -80,7 +80,7 @@
 			</button>
 		</mat-menu>
   } @else { 
-    <button mat-button (click)="goToLogin()">{{ 'nav.login' | transloco }}</button>
-    <button mat-flat-button (click)="goToRegister()">{{ 'nav.register' | transloco }}</button>
+    <a mat-button routerLink="/login">{{ 'nav.login' | transloco }}</a>
+    <a mat-flat-button routerLink="/register">{{ 'nav.register' | transloco }}</a>
   }
 </mat-toolbar>

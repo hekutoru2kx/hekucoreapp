@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -52,6 +52,7 @@ export interface PersonData {
 @Component({
   selector: 'app-profile',
   imports: [
+    RouterLink,
     CommonModule,
     ReactiveFormsModule,
     MatFormFieldModule,
@@ -73,7 +74,6 @@ export class Profile implements OnInit {
   private fb = inject(FormBuilder);
   protected auth = inject(Auth);
   protected theme = inject(Theme);
-  private router = inject(Router);
   private http = inject(HttpClient);
   private transloco = inject(TranslocoService);
 
@@ -194,10 +194,6 @@ export class Profile implements OnInit {
         this.personSuccessMessage.set('');
       }
     });
-  }
-
-  goToChangePassword(): void {
-    this.router.navigate(['/change-password']);
   }
 
   onPictureUploaded(contentId: number): void {
