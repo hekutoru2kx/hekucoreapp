@@ -6,7 +6,7 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
 
 ## Pending
 
-- [ ] **Household module: home ledger, offline mobile app and home management** — requested 2026-12-28. Phases 1 (commit a16a27d) and 2 are done (2026-12-28), checked on a throwaway database; the user has not checked them in production yet.
+- [ ] **Household module: home ledger, offline mobile app and home management** — requested 2026-12-28. Phases 1 (commit a16a27d), 2 (14e152e) and 3 are done (2026-12-28). The user imported the spreadsheet in production on 2026-12-28 and it worked.
   **Decisions (user, 2026-12-28):**
   - Built inside the two cores, not as new projects, because each new project would need its own database. It is a separate module (`Household` folders) that can be switched off or removed.
   - Mobile: one Angular + Capacitor app (own repo) that works with both backends, with SQLite on the phone.
@@ -24,8 +24,8 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
 
   **Phases:**
   - [x] 1. Ledger in hekucoreapp: accounts, categories, locations, events, periods (close and reopen), transactions, balances, web screens.
-  - [x] 2. Import of the spreadsheet (Household → Transactions → Import). Checked 2026-12-28 with the real file on a throwaway database: 4,635 rows, and cash, credit and row count match the sheet in all 248 account-period pairs. **Still to do (user):** upload the file in production.
-  - [ ] 3. Reports: spending by category, event and period; who owes whom.
+  - [x] 2. Import of the spreadsheet (Household → Transactions → Import). Checked 2026-12-28 with the real file on a throwaway database: 4,635 rows, and cash, credit and row count match the sheet in all 248 account-period pairs.
+  - [x] 3. Reports (Household → Reports): income and expenses by category, event, period, location, person or account, with filters, a month chart and links to the transactions behind each number; and who owes whom. Checked 2026-12-28 against the imported data on a throwaway database: the change in money matches the sheet in all 49 periods.
   - [ ] 4. Port to hekutenantcoreapp (`ITenantScoped` on every ledger table, unique names and the period key per tenant, isolation tests).
   - [ ] 5. Sync API in both cores: send queued changes, ask for "everything after change number N", refresh tokens that can be revoked per device (today's token lasts 8 hours). Tests for repeats, conflicts and changes that arrive for a closed period.
   - [ ] 6. Android app, used next to the spreadsheet for one full period before retiring it.
@@ -40,6 +40,10 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
   - Importing the file again adds only the new rows. A row is recognised by its content (not its status), so a row **changed in the sheet** after importing comes in as a new one: correct it in the app instead.
   - Rows for a period that is already closed in the app are skipped and listed. All or nothing: if something fails, nothing is saved.
   - Dates that look wrong but are valid (about 42 with a different year from their period) are kept as they are.
+
+  **Reports:**
+  - Confirmed transactions only. "Other" is money moved without being income or expense: transfers, loans, adjustments and the shares paid out from the common account ("Distribución"). Income − expenses + other is always the real change in the money.
+  - Who owes whom: the total of each account is certain; who the other account is comes from loans. Rows imported without the other account are matched when the amounts allow it (`LedgerDebts`), otherwise the report says "not recorded".
 
   **Turn it on:** `Modules:Household` = `true` (in Azure: `Modules__Household`). It is `false` in `appsettings.json` and `true` in Development. When off, `TokenService` leaves the ledger permissions out of every token. Changes apply from the next sign-in. Members other than Admin need the `HouseholdRole` role.
 

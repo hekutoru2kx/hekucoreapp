@@ -91,6 +91,15 @@
         </mat-select>
       </mat-form-field>
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'household.location' | transloco }}</mat-label>
+        <mat-select formControlName="locationId">
+          <mat-option [value]="null">{{ 'household.all' | transloco }}</mat-option>
+          @for (l of opts.locations; track l.id) {
+            <mat-option [value]="l.id">{{ l.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>{{ 'household.event' | transloco }}</mat-label>
         <mat-select formControlName="eventId">
           <mat-option [value]="null">{{ 'household.all' | transloco }}</mat-option>
@@ -117,6 +126,12 @@
         </mat-select>
       </mat-form-field>
     </form>
+    @if (filters.value.fromPeriod && filters.value.toPeriod) {
+      <button mat-stroked-button class="range" (click)="clearRange()">
+        <mat-icon iconPositionEnd>close</mat-icon>
+        {{ 'household.period' | transloco }}: {{ formatPeriod(filters.value.fromPeriod) }} – {{ formatPeriod(filters.value.toPeriod) }}
+      </button>
+    }
   }
 
   @if (loading()) {

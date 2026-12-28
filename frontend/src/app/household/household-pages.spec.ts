@@ -7,6 +7,7 @@ import { LedgerAccountsPage } from './accounts/accounts';
 import { HouseholdShell } from './household-shell';
 import { LedgerImportPage } from './import/import';
 import { LedgerPeriodsPage } from './periods/periods';
+import { LedgerReportsPage } from './reports/reports';
 import { LedgerSetupPage } from './setup/setup';
 import { LedgerTransactionsPage } from './transactions/transactions';
 
@@ -16,7 +17,7 @@ const keys = (value: unknown, path = ''): string[] =>
 describe('household pages', () => {
   it.each<[string, Type<unknown>]>([
     ['shell', HouseholdShell], ['transactions', LedgerTransactionsPage], ['accounts', LedgerAccountsPage],
-    ['periods', LedgerPeriodsPage], ['setup', LedgerSetupPage], ['import', LedgerImportPage],
+    ['periods', LedgerPeriodsPage], ['setup', LedgerSetupPage], ['import', LedgerImportPage], ['reports', LedgerReportsPage],
   ])('creates %s', async (_, page) => {
     TestBed.configureTestingModule({ imports: [page], providers: provideTestApp() });
     const fixture = TestBed.createComponent(page);

@@ -402,6 +402,45 @@
       "reopenTitle": "Reopen period",
       "reopenMessage": "Reopen {{period}}? Its transactions can be changed again."
     },
+    "reports": {
+      "title": "Reports",
+      "spending": "Income and expenses",
+      "debts": "Who owes whom",
+      "range": "Periods",
+      "last12": "Last 12 months",
+      "everything": "Everything",
+      "custom": "Choose from and to",
+      "from": "From",
+      "to": "To",
+      "groupBy": "Group by",
+      "income": "Income",
+      "expenses": "Expenses",
+      "other": "Other",
+      "otherHint": "Transfers, loans, distributions and adjustments",
+      "change": "Change in the money",
+      "changeHint": "Income − expenses + other",
+      "byMonth": "By month",
+      "by": {
+        "Category": "By category",
+        "Event": "By event",
+        "Period": "By period",
+        "Location": "By location",
+        "Actor": "By person",
+        "Account": "By account"
+      },
+      "perMonth": "Monthly average",
+      "none": {
+        "Category": "No category",
+        "Event": "No event",
+        "Location": "No location",
+        "Actor": "Nobody"
+      },
+      "debtsHint": "Confirmed debts as of today. Payments are already subtracted.",
+      "debtor": "Owes",
+      "creditor": "Is owed",
+      "unknown": "Not recorded",
+      "noDebts": "Nobody owes anything"
+    },
     "import": {
       "title": "Import",
       "hint": "Excel file (.xlsx). Rows already imported are skipped, so you can import the same file again as it grows.",

@@ -14,6 +14,7 @@ export const householdRoutes: Routes = [
       { path: 'transactions', loadComponent: () => import('./transactions/transactions').then((m) => m.LedgerTransactionsPage) },
       { path: 'accounts', loadComponent: () => import('./accounts/accounts').then((m) => m.LedgerAccountsPage) },
       { path: 'periods', loadComponent: () => import('./periods/periods').then((m) => m.LedgerPeriodsPage) },
+      { path: 'reports', loadComponent: () => import('./reports/reports').then((m) => m.LedgerReportsPage) },
       {
         path: 'import',
         canActivate: [claimGuard('LedgerPermission', 'ManageSetup'), claimGuard('LedgerPermission', 'Create')],

@@ -40,6 +40,8 @@ public class LedgerTransactionService(
 
         if (query.AccountId is { } accountId) transactions = transactions.Where(t => t.Entries.Any(e => e.AccountId == accountId));
         if (query.PeriodCode is { } periodCode) transactions = transactions.Where(t => t.PeriodCode == periodCode);
+        if (query.FromPeriod is { } from) transactions = transactions.Where(t => t.PeriodCode >= from);
+        if (query.ToPeriod is { } to) transactions = transactions.Where(t => t.PeriodCode <= to);
         if (query.Type is { } type) transactions = transactions.Where(t => t.Type == type);
         if (query.Status is { } status) transactions = transactions.Where(t => t.Status == status);
         if (query.ActorPersonId is { } actorId) transactions = transactions.Where(t => t.ActorPersonId == actorId);

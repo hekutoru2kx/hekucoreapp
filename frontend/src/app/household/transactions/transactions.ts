@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -36,6 +36,7 @@ import { TransactionForm, TransactionSave } from '../transaction-form/transactio
 })
 export class LedgerTransactionsPage extends HouseholdPage implements OnInit {
   private fb = inject(NonNullableFormBuilder);
+  private route = inject(ActivatedRoute);
   private listRequest = new LatestRequest();
   private form = viewChild(TransactionForm);
 
@@ -53,9 +54,13 @@ export class LedgerTransactionsPage extends HouseholdPage implements OnInit {
   filters = this.fb.group({
     search: '',
     periodCode: this.fb.control<number | null>(null),
+    // Set only when coming from a report; shown as a removable label.
+    fromPeriod: this.fb.control<number | null>(null),
+    toPeriod: this.fb.control<number | null>(null),
     accountId: this.fb.control<string | null>(null),
     type: this.fb.control<string | null>(null),
     categoryId: this.fb.control<string | null>(null),
+    locationId: this.fb.control<string | null>(null),
     eventId: this.fb.control<string | null>(null),
     actorPersonId: this.fb.control<number | null>(null),
     status: this.fb.control<string | null>(null),
@@ -92,6 +97,7 @@ export class LedgerTransactionsPage extends HouseholdPage implements OnInit {
 
   ngOnInit(): void {
     this.table.restore();
+    this.readAddress();
     this.loadOptions();
     this.load();
   }
@@ -169,6 +175,17 @@ export class LedgerTransactionsPage extends HouseholdPage implements OnInit {
         },
       }),
     );
+  }
+
+  clearRange(): void {
+    this.filters.patchValue({ fromPeriod: null, toPeriod: null });
+  }
+
+  // A report links here with the filters in the address.
+  private readAddress(): void {
+    const params = { ...this.route.snapshot.queryParams };
+    for (const key of ['periodCode', 'fromPeriod', 'toPeriod', 'actorPersonId']) if (params[key]) params[key] = Number(params[key]);
+    this.filters.patchValue(params, { emitEvent: false });
   }
 
   private loadOptions(): void {

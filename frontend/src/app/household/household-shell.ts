@@ -20,5 +20,5 @@ import { TranslocoModule } from '@jsverse/transloco';
   `,
 })
 export class HouseholdShell {
-  tabs = ['transactions', 'accounts', 'periods', 'setup'];
+  tabs = ['transactions', 'accounts', 'periods', 'reports', 'setup'];
 }

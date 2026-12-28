@@ -110,6 +110,44 @@ export interface PagedTransactions {
   totalCount: number;
 }
 
+export type ReportGroupBy = 'Category' | 'Event' | 'Period' | 'Location' | 'Actor' | 'Account';
+export const REPORT_GROUPS: ReportGroupBy[] = ['Category', 'Event', 'Period', 'Location', 'Actor', 'Account'];
+
+// other: money moved without being income or expense; income - expense + other is the change in the money.
+export interface ReportAmounts {
+  income: number;
+  expense: number;
+  other: number;
+}
+
+export interface ReportGroup {
+  id: string | null;
+  name: string | null;
+  amounts: ReportAmounts;
+}
+
+export interface ReportCurrency {
+  currencyCode: string;
+  total: ReportAmounts;
+  groups: ReportGroup[];
+  periods: { code: number; amounts: ReportAmounts }[];
+}
+
+export interface LedgerReport {
+  firstPeriod: number | null;
+  lastPeriod: number | null;
+  currencies: ReportCurrency[];
+}
+
+export interface LedgerDebt {
+  currencyCode: string;
+  debtor: string | null;
+  creditor: string | null;
+  amount: number;
+}
+
+type Query = Record<string, string | number | null | undefined>;
+
 export interface ImportActorChoice {
   name: string;
   personId: number | null;
@@ -142,13 +180,16 @@ export class Ledger {
     return this.http.get<LedgerOptions>(`${this.url}/options`);
   }
 
-  // Empty filters are left out of the request.
-  getTransactions(query: Record<string, string | number | null | undefined>): Observable<PagedTransactions> {
-    let params = new HttpParams();
-    for (const [key, value] of Object.entries(query)) {
-      if (value !== null && value !== undefined && value !== '') params = params.set(key, value);
-    }
-    return this.http.get<PagedTransactions>(`${this.url}/transactions`, { params });
+  getTransactions(query: Query): Observable<PagedTransactions> {
+    return this.http.get<PagedTransactions>(`${this.url}/transactions`, { params: this.toParams(query) });
+  }
+
+  getReport(query: Query): Observable<LedgerReport> {
+    return this.http.get<LedgerReport>(`${this.url}/reports/summary`, { params: this.toParams(query) });
+  }
+
+  getDebts(): Observable<LedgerDebt[]> {
+    return this.http.get<LedgerDebt[]>(`${this.url}/reports/debts`);
   }
 
   saveTransaction(data: SaveLedgerTransaction, id?: string): Observable<LedgerTransaction> {
@@ -203,6 +244,15 @@ export class Ledger {
     form.append('file', file);
     form.append('actors', JSON.stringify(actors));
     return this.http.post<ImportResult>(`${this.url}/import`, form);
+  }
+
+  // Empty filters are left out of the request.
+  private toParams(query: Query): HttpParams {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== null && value !== undefined && value !== '') params = params.set(key, value);
+    }
+    return params;
   }
 
   private save<T>(path: string, data: unknown, id?: string): Observable<T> {

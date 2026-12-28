@@ -54,6 +54,9 @@ public class LedgerTransactionQuery : PagedQuery
     public string? SortBy { get; set; } = "date";
     public Guid? AccountId { get; set; }
     public int? PeriodCode { get; set; }
+    // Both included; used when coming from a report.
+    public int? FromPeriod { get; set; }
+    public int? ToPeriod { get; set; }
     public LedgerTransactionType? Type { get; set; }
     public LedgerTransactionStatus? Status { get; set; }
     public int? ActorPersonId { get; set; }

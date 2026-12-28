@@ -11,5 +11,6 @@ public static class HouseholdServiceCollectionExtensions
         .AddScoped<ILedgerCatalogService, LedgerCatalogService>()
         .AddScoped<ILedgerPeriodService, LedgerPeriodService>()
         .AddScoped<ILedgerTransactionService, LedgerTransactionService>()
+        .AddScoped<ILedgerReportService, LedgerReportService>()
         .AddScoped<ILedgerImportService, LedgerImportService>();
 }
