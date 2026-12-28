@@ -6,7 +6,7 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
 
 ## Pending
 
-- [ ] **Household module: home ledger, offline mobile app and home management** — requested 2026-12-28. Phases 1 (commit a16a27d), 2 (14e152e) and 3 are done (2026-12-28). The user imported the spreadsheet in production on 2026-12-28 and it worked.
+- [ ] **Household module: home ledger, offline mobile app and home management** — requested 2026-12-28. Phases 1 (commit a16a27d), 2 (14e152e), 3 (691b589) and 4 are done (2026-12-28). The user confirmed the import and the reports in production on 2026-12-28.
   **Decisions (user, 2026-12-28):**
   - Built inside the two cores, not as new projects, because each new project would need its own database. It is a separate module (`Household` folders) that can be switched off or removed.
   - Mobile: one Angular + Capacitor app (own repo) that works with both backends, with SQLite on the phone.
@@ -26,7 +26,7 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
   - [x] 1. Ledger in hekucoreapp: accounts, categories, locations, events, periods (close and reopen), transactions, balances, web screens.
   - [x] 2. Import of the spreadsheet (Household → Transactions → Import). Checked 2026-12-28 with the real file on a throwaway database: 4,635 rows, and cash, credit and row count match the sheet in all 248 account-period pairs.
   - [x] 3. Reports (Household → Reports): income and expenses by category, event, period, location, person or account, with filters, a month chart and links to the transactions behind each number; and who owes whom. Checked 2026-12-28 against the imported data on a throwaway database: the change in money matches the sheet in all 49 periods.
-  - [ ] 4. Port to hekutenantcoreapp (`ITenantScoped` on every ledger table, unique names and the period key per tenant, isolation tests).
+  - [x] 4. Port to hekutenantcoreapp (2026-12-28; its `TASKS.md` lists what is different there). From now on, a change in the module goes to both repos.
   - [ ] 5. Sync API in both cores: send queued changes, ask for "everything after change number N", refresh tokens that can be revoked per device (today's token lasts 8 hours). Tests for repeats, conflicts and changes that arrive for a closed period.
   - [ ] 6. Android app, used next to the spreadsheet for one full period before retiring it.
   - [ ] 7. iOS app. Building it needs macOS (a Mac or a cloud build), and distribution needs a paid Apple Developer account.
