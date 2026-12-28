@@ -18,9 +18,11 @@ public class AuthService : IAuthService
     private readonly IAppSettingsRepository _appSettingsRepository;
 
     private readonly EmailTemplates _emailTemplates;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public AuthService(IUserRepository userRepository, ITokenService tokenService, IStringLocalizer<Messages> localizer, IEmailService emailService, EmailTemplates emailTemplates, IGoogleTokenValidator googleTokenValidator, IAppSettingsRepository appSettingsRepository)
+    public AuthService(IUserRepository userRepository, ITokenService tokenService, IStringLocalizer<Messages> localizer, IEmailService emailService, EmailTemplates emailTemplates, IGoogleTokenValidator googleTokenValidator, IAppSettingsRepository appSettingsRepository, IUnitOfWork unitOfWork)
     {
+        _unitOfWork = unitOfWork;
         _userRepository = userRepository;
         _tokenService = tokenService;
         _localizer = localizer;
@@ -30,7 +32,11 @@ public class AuthService : IAuthService
         _appSettingsRepository = appSettingsRepository;
     }
 
-    public async Task<AuthResult> RegisterAsync(RegisterRequest request, string confirmationBaseUrl)
+    // One transaction, so an account is never left behind without its confirmation email.
+    public Task<AuthResult> RegisterAsync(RegisterRequest request, string confirmationBaseUrl) =>
+        _unitOfWork.InTransactionAsync(() => RegisterCoreAsync(request, confirmationBaseUrl));
+
+    private async Task<AuthResult> RegisterCoreAsync(RegisterRequest request, string confirmationBaseUrl)
     {
         var settings = await _appSettingsRepository.GetSettingsAsync();
         var requireConfirmation = settings.RequireEmailConfirmation;

@@ -24,6 +24,7 @@ public class HekucoreappDbContext : IdentityDbContext<ApplicationUser>
     // LoggingCategorySettings/LoggingRetentionSettings.
     public DbSet<LoggingCategorySettings> LoggingCategorySettings => Set<LoggingCategorySettings>();
     public DbSet<LoggingRetentionSettings> LoggingRetentionSettings => Set<LoggingRetentionSettings>();
+    public DbSet<OutboxEmail> OutboxEmails => Set<OutboxEmail>();
     public DbSet<Person> Persons => Set<Person>();
     public DbSet<DeletedAccount> DeletedAccounts => Set<DeletedAccount>();
     public DbSet<ContentItem> ContentItems => Set<ContentItem>();
@@ -85,6 +86,15 @@ public class HekucoreappDbContext : IdentityDbContext<ApplicationUser>
         {
             entity.HasKey(s => s.Id);
             entity.Property(s => s.RetentionDays).HasDefaultValue(30);
+        });
+
+        // OutboxEmail — the queue of emails to send (see EmailOutboxProcessor).
+        modelBuilder.Entity<OutboxEmail>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Status).HasConversion<string>();
+            entity.Property(e => e.AttemptCount).IsConcurrencyToken();
+            entity.HasIndex(e => new { e.Status, e.NextAttemptAt });
         });
 
         // Person
