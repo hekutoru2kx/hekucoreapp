@@ -110,6 +110,29 @@ export interface PagedTransactions {
   totalCount: number;
 }
 
+export interface ImportActorChoice {
+  name: string;
+  personId: number | null;
+  createPerson: boolean;
+}
+
+export interface ImportResult {
+  rowCount: number;
+  alreadyImportedRows: number;
+  newRows: number;
+  transactionCount: number;
+  transactionsByType: Partial<Record<LedgerTransactionType, number>>;
+  accounts: { name: string; type: LedgerAccountType; isNew: boolean; cash: number; credit: number }[];
+  newCategories: string[];
+  newLocations: string[];
+  newEvents: string[];
+  actors: { name: string; rowCount: number; suggestedPersonId: number | null }[];
+  people: LedgerActor[];
+  periodsToClose: number[];
+  notes: { row: number; message: string; skipped: boolean }[];
+  currencyCode: string;
+}
+
 @Service()
 export class Ledger {
   private http = inject(HttpClient);
@@ -166,6 +189,20 @@ export class Ledger {
 
   setPeriodClosed(code: number, closed: boolean): Observable<void> {
     return this.http.post<void>(`${this.url}/periods/${code}/${closed ? 'close' : 'reopen'}`, {});
+  }
+
+  // Says what importing the file would do, without changing anything.
+  previewImport(file: File): Observable<ImportResult> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<ImportResult>(`${this.url}/import/preview`, form);
+  }
+
+  import(file: File, actors: ImportActorChoice[]): Observable<ImportResult> {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('actors', JSON.stringify(actors));
+    return this.http.post<ImportResult>(`${this.url}/import`, form);
   }
 
   private save<T>(path: string, data: unknown, id?: string): Observable<T> {

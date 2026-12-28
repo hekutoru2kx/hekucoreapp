@@ -6,7 +6,7 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
 
 ## Pending
 
-- [ ] **Household module: home ledger, offline mobile app and home management** — requested 2026-12-28. Phase 1 is done (2026-12-28, commit a16a27d), checked on a throwaway database; the user has not checked it in production yet.
+- [ ] **Household module: home ledger, offline mobile app and home management** — requested 2026-12-28. Phases 1 (commit a16a27d) and 2 are done (2026-12-28), checked on a throwaway database; the user has not checked them in production yet.
   **Decisions (user, 2026-12-28):**
   - Built inside the two cores, not as new projects, because each new project would need its own database. It is a separate module (`Household` folders) that can be switched off or removed.
   - Mobile: one Angular + Capacitor app (own repo) that works with both backends, with SQLite on the phone.
@@ -24,7 +24,7 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
 
   **Phases:**
   - [x] 1. Ledger in hekucoreapp: accounts, categories, locations, events, periods (close and reopen), transactions, balances, web screens.
-  - [ ] 2. Simple import of the spreadsheet: take the rows as they are, list the ones that can't be read, and compare the totals per account and period.
+  - [x] 2. Import of the spreadsheet (Household → Transactions → Import). Checked 2026-12-28 with the real file on a throwaway database: 4,635 rows, and cash, credit and row count match the sheet in all 248 account-period pairs. **Still to do (user):** upload the file in production.
   - [ ] 3. Reports: spending by category, event and period; who owes whom.
   - [ ] 4. Port to hekutenantcoreapp (`ITenantScoped` on every ledger table, unique names and the period key per tenant, isolation tests).
   - [ ] 5. Sync API in both cores: send queued changes, ask for "everything after change number N", refresh tokens that can be revoked per device (today's token lasts 8 hours). Tests for repeats, conflicts and changes that arrive for a closed period.
@@ -32,6 +32,14 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
   - [ ] 7. iOS app. Building it needs macOS (a Mac or a cloud build), and distribution needs a paid Apple Developer account.
   - [ ] 8. Home management, each with API, web and mobile: vehicle fuel log (price per gallon, gallons, odometer km, total paid; shows km per gallon and creates the expense); vehicle maintenance history; budgets; recurring payments (created as pending transactions); shopping lists and shopping templates.
   - [ ] 9. Private accounts. Affects balances, lists and sync: an account that becomes private must also disappear from the other phones.
+
+  **Importing the spreadsheet:**
+  - Choosing the file shows a preview and saves nothing. It creates the accounts, categories, locations, events and people that are missing, and closes the periods whose rows are all CERRADO.
+  - The user chooses who each "Gestor" is: an existing person, a new one, or nobody.
+  - Two rows become one transfer or loan only when that gives exactly the same amounts; otherwise each row stays on its own.
+  - Importing the file again adds only the new rows. A row is recognised by its content (not its status), so a row **changed in the sheet** after importing comes in as a new one: correct it in the app instead.
+  - Rows for a period that is already closed in the app are skipped and listed. All or nothing: if something fails, nothing is saved.
+  - Dates that look wrong but are valid (about 42 with a different year from their period) are kept as they are.
 
   **Turn it on:** `Modules:Household` = `true` (in Azure: `Modules__Household`). It is `false` in `appsettings.json` and `true` in Development. When off, `TokenService` leaves the ledger permissions out of every token. Changes apply from the next sign-in. Members other than Admin need the `HouseholdRole` role.
 

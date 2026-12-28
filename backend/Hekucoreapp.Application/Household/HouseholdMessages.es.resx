@@ -75,4 +75,25 @@
   <data name="PeriodHasPending" xml:space="preserve">
     <value>Este periodo aún tiene transacciones pendientes. Confírmalas, muévelas o elimínalas primero.</value>
   </data>
+  <data name="ImportFileInvalid" xml:space="preserve">
+    <value>No se pudo leer el archivo. Elige un archivo de Excel (.xlsx).</value>
+  </data>
+  <data name="ImportColumnsMissing" xml:space="preserve">
+    <value>A la primera hoja le faltan estas columnas: {0}.</value>
+  </data>
+  <data name="ImportRowIncomplete" xml:space="preserve">
+    <value>Falta la cuenta o el valor.</value>
+  </data>
+  <data name="ImportPeriodClosed" xml:space="preserve">
+    <value>Su periodo ya está cerrado en la aplicación. Reábrelo para importar esta fila.</value>
+  </data>
+  <data name="ImportCurrency" xml:space="preserve">
+    <value>Solo se pueden importar valores en COP.</value>
+  </data>
+  <data name="ImportDateCorrected" xml:space="preserve">
+    <value>La fecha "{0}" no es válida; se usa {1}.</value>
+  </data>
+  <data name="ImportOtherAccount" xml:space="preserve">
+    <value>Otra cuenta en la hoja: {0}</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
 using Hekucoreapp.Domain.Household.Interfaces;
+using Hekucoreapp.Infrastructure.Household.Import;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hekucoreapp.Infrastructure.Household;
@@ -9,5 +10,6 @@ public static class HouseholdServiceCollectionExtensions
         .AddScoped<ILedgerAccountService, LedgerAccountService>()
         .AddScoped<ILedgerCatalogService, LedgerCatalogService>()
         .AddScoped<ILedgerPeriodService, LedgerPeriodService>()
-        .AddScoped<ILedgerTransactionService, LedgerTransactionService>();
+        .AddScoped<ILedgerTransactionService, LedgerTransactionService>()
+        .AddScoped<ILedgerImportService, LedgerImportService>();
 }

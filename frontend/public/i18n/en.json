@@ -402,6 +402,26 @@
       "reopenTitle": "Reopen period",
       "reopenMessage": "Reopen {{period}}? Its transactions can be changed again."
     },
+    "import": {
+      "title": "Import",
+      "hint": "Excel file (.xlsx). Rows already imported are skipped, so you can import the same file again as it grows.",
+      "choose": "Choose file",
+      "preview": "Preview",
+      "done": "Imported",
+      "summary": "{{rows}} rows in the file: {{added}} new, {{existing}} already imported. Transactions: {{transactions}}.",
+      "periods": "Periods to close",
+      "notes": "Rows to check",
+      "row": "Row",
+      "skipped": "not imported",
+      "actors": "Who is each person?",
+      "nobody": "Leave blank",
+      "newPerson": "Register \"{{name}}\"",
+      "actorRows": "{{count}} rows",
+      "run": "Import {{count}} rows",
+      "view": "View transactions",
+      "accountsHint": "Totals of the new rows. They must match your spreadsheet.",
+      "new": "new"
+    },
     "setup": {
       "title": "Lists",
       "categories": "Categories",

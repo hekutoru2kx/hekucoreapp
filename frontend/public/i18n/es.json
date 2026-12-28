@@ -402,6 +402,26 @@
       "reopenTitle": "Reabrir periodo",
       "reopenMessage": "¿Reabrir {{period}}? Sus transacciones se podrán modificar de nuevo."
     },
+    "import": {
+      "title": "Importar",
+      "hint": "Archivo de Excel (.xlsx). Las filas ya importadas se omiten, así que puedes importar el mismo archivo otra vez cuando crezca.",
+      "choose": "Elegir archivo",
+      "preview": "Vista previa",
+      "done": "Importado",
+      "summary": "{{rows}} filas en el archivo: {{added}} nuevas, {{existing}} ya importadas. Transacciones: {{transactions}}.",
+      "periods": "Periodos que se cierran",
+      "notes": "Filas para revisar",
+      "row": "Fila",
+      "skipped": "no se importa",
+      "actors": "¿Quién es cada persona?",
+      "nobody": "Dejar en blanco",
+      "newPerson": "Registrar a \"{{name}}\"",
+      "actorRows": "{{count}} filas",
+      "run": "Importar {{count}} filas",
+      "view": "Ver transacciones",
+      "accountsHint": "Totales de las filas nuevas. Deben coincidir con tu hoja.",
+      "new": "nuevo"
+    },
     "setup": {
       "title": "Listas",
       "categories": "Categorías",

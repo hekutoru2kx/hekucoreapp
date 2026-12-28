@@ -19,6 +19,9 @@ public class HekucoreappDbContext : IdentityDbContext<ApplicationUser>
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ICategoryLogger _categoryLogger;
 
+    // Turned off by bulk operations, which write one summary line instead of one per record.
+    internal bool LogEachChange { get; set; } = true;
+
     public DbSet<AppInfo> AppInfos => Set<AppInfo>();
     public DbSet<AppSettings> AppSettings => Set<AppSettings>();
 
@@ -275,6 +278,8 @@ public class HekucoreappDbContext : IdentityDbContext<ApplicationUser>
             .ToList();
 
         var result = await base.SaveChangesAsync(cancellationToken);
+
+        if (!LogEachChange) return result;
 
         foreach (var line in BusinessLogPlanner.Plan(businessLogSnapshots))
             _categoryLogger.Log(LogCategory.Business, LogLevel.Information, line);

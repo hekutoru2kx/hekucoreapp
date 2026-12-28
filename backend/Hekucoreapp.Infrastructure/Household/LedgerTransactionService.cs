@@ -25,7 +25,7 @@ public class LedgerTransactionService(
         await catalogs.GetAllAsync(LedgerCatalog.Locations),
         await catalogs.GetAllAsync(LedgerCatalog.Events),
         await Context.Persons.OrderBy(p => p.FirstName).ThenBy(p => p.LastName)
-            .Select(p => new LedgerActorResult(p.Id, p.FirstName + " " + p.LastName)).ToListAsync(),
+            .Select(p => new LedgerActorResult(p.Id, (p.FirstName + " " + p.LastName).Trim())).ToListAsync(),
         await Context.Users.Where(u => u.Id == userId).Select(u => u.PersonId).FirstOrDefaultAsync(),
         await Context.Set<LedgerPeriod>().Where(p => p.Status == LedgerPeriodStatus.Closed).Select(p => p.Code).ToListAsync());
 
@@ -85,7 +85,7 @@ public class LedgerTransactionService(
         if (await WasAlreadyCreatedAsync<LedgerTransaction>(request.Id)) return (await GetByIdAsync(request.Id!.Value))!;
 
         var transaction = new LedgerTransaction { Id = NewId(request.Id) };
-        await ApplyAsync(transaction, request);
+        transaction.Entries = await ApplyAsync(transaction, request);
         Context.Add(transaction);
         await SaveAsync();
         return (await GetByIdAsync(transaction.Id))!;
@@ -97,10 +97,7 @@ public class LedgerTransactionService(
         await RequireOpenPeriodAsync(transaction.PeriodCode);
         await Context.Entry(transaction).Collection(t => t.Entries).LoadAsync();
 
-        var oldEntries = transaction.Entries.ToList();
-        await ApplyAsync(transaction, request);
-        Context.RemoveRange(oldEntries);
-        Context.AddRange(transaction.Entries);
+        UpdateEntries(transaction, await ApplyAsync(transaction, request));
         // The version must go up even when only the amounts (stored in the entries) changed.
         Context.Entry(transaction).State = EntityState.Modified;
         await SaveAsync();
@@ -116,7 +113,25 @@ public class LedgerTransactionService(
         await SaveAsync();
     }
 
-    private async Task ApplyAsync(LedgerTransaction transaction, SaveLedgerTransactionRequest request)
+    // Changes the entries in place: an imported entry keeps its id, which is how a later import
+    // of the same spreadsheet knows that the row is already here.
+    private void UpdateEntries(LedgerTransaction transaction, List<LedgerEntry> wanted)
+    {
+        foreach (var entry in transaction.Entries.ToList())
+        {
+            var change = wanted.FirstOrDefault(w => w.Position == entry.Position);
+            if (change == null) Context.Remove(entry);
+            else (entry.AccountId, entry.Cash, entry.Credit) = (change.AccountId, change.Cash, change.Credit);
+        }
+
+        foreach (var added in wanted.Where(w => transaction.Entries.All(e => e.Position != w.Position)).ToList())
+        {
+            added.TransactionId = transaction.Id;
+            Context.Add(added);
+        }
+    }
+
+    private async Task<List<LedgerEntry>> ApplyAsync(LedgerTransaction transaction, SaveLedgerTransactionRequest request)
     {
         if (!LedgerRules.IsValidDate(request.Date)) throw Error("DateInvalid");
         if (!LedgerRules.IsValidPeriod(request.PeriodCode)) throw Error("PeriodInvalid");
@@ -149,7 +164,7 @@ public class LedgerTransactionService(
         transaction.CategoryId = request.CategoryId;
         transaction.LocationId = request.LocationId;
         transaction.EventId = request.EventId;
-        transaction.Entries = LedgerRules.CreateEntries(request.Type, source, target, request.Amount, request.Credit);
+        return LedgerRules.CreateEntries(request.Type, source, target, request.Amount, request.Credit);
     }
 
     // A deactivated account or list item stays valid on the transactions that already use it.
@@ -193,7 +208,7 @@ public class LedgerTransactionService(
         var (amount, credit) = LedgerRules.ReadAmounts(t.Type, entries[0]);
         return new LedgerTransactionResult(
             t.Id, t.Version, t.Type, t.Status, t.Date, t.PeriodCode, periodClosed, amount, credit, t.Description, t.Comments,
-            t.ActorPersonId, t.ActorPerson == null ? null : $"{t.ActorPerson.FirstName} {t.ActorPerson.LastName}",
+            t.ActorPersonId, t.ActorPerson == null ? null : $"{t.ActorPerson.FirstName} {t.ActorPerson.LastName}".Trim(),
             t.CategoryId, t.Category?.Name, t.LocationId, t.Location?.Name, t.EventId, t.Event?.Name,
             entries.Select(e => new LedgerEntryResult(e.AccountId, e.Account!.Name, e.Account.CurrencyCode, e.Cash, e.Credit)).ToList());
     }

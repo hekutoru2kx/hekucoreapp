@@ -10,6 +10,12 @@
         <mat-icon>download</mat-icon>
         {{ 'common.export' | transloco }}
       </button>
+      @if (can('Create') && can('ManageSetup')) {
+        <a mat-stroked-button routerLink="/household/import">
+          <mat-icon>upload_file</mat-icon>
+          {{ 'household.import.title' | transloco }}
+        </a>
+      }
       @if (can('Create') && !showForm()) {
         <button mat-flat-button [disabled]="!options()" (click)="openForm(null)">
           <mat-icon>add</mat-icon>

@@ -75,4 +75,25 @@
   <data name="PeriodHasPending" xml:space="preserve">
     <value>This period still has pending transactions. Confirm, move or delete them first.</value>
   </data>
+  <data name="ImportFileInvalid" xml:space="preserve">
+    <value>The file could not be read. Choose an Excel file (.xlsx).</value>
+  </data>
+  <data name="ImportColumnsMissing" xml:space="preserve">
+    <value>The first sheet is missing these columns: {0}.</value>
+  </data>
+  <data name="ImportRowIncomplete" xml:space="preserve">
+    <value>The account or the value is missing.</value>
+  </data>
+  <data name="ImportPeriodClosed" xml:space="preserve">
+    <value>Its period is already closed in the app. Reopen it to import this row.</value>
+  </data>
+  <data name="ImportCurrency" xml:space="preserve">
+    <value>Only amounts in COP can be imported.</value>
+  </data>
+  <data name="ImportDateCorrected" xml:space="preserve">
+    <value>The date "{0}" is not valid; {1} is used.</value>
+  </data>
+  <data name="ImportOtherAccount" xml:space="preserve">
+    <value>Other account in the spreadsheet: {0}</value>
+  </data>
 </root>
