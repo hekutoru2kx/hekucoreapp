@@ -2,12 +2,14 @@ using Hekucoreapp.Application.Interfaces;
 using Hekucoreapp.Domain.Common;
 using Hekucoreapp.Domain.Entities;
 using Hekucoreapp.Domain.Enums;
+using Hekucoreapp.Infrastructure.Household;
 using Hekucoreapp.Infrastructure.Identity;
 using Hekucoreapp.Infrastructure.Logging;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using System.Security.Claims;
 
 namespace Hekucoreapp.Infrastructure.Data;
@@ -220,6 +222,8 @@ public class HekucoreappDbContext : IdentityDbContext<ApplicationUser>
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
+        modelBuilder.ApplyHousehold();
+
         // Every AuditableEntity gets its CreatedAt/UpdatedAt columns indexed, so
         // date-range queries stay fast as these tables grow — applies automatically
         // to future auditable entities too, no per-entity wiring needed.
@@ -256,12 +260,18 @@ public class HekucoreappDbContext : IdentityDbContext<ApplicationUser>
             }
         }
 
+        foreach (var entry in ChangeTracker.Entries<IVersioned>())
+        {
+            if (entry.State == EntityState.Added) entry.Entity.Version = 1;
+            else if (entry.State == EntityState.Modified) entry.Entity.Version++;
+        }
+
         // Snapshot before the save — EntityState resets to Unchanged/Detached on success, so
         // State must be read now; the entries themselves stay valid to read from afterward, which
         // is when an Added row's real database-generated Id first becomes available.
         var businessLogSnapshots = ChangeTracker.Entries<AuditableEntity>()
             .Where(e => e.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
-            .Select(e => new BusinessLogPlanner.EntrySnapshot(e, e.State, e.Entity.GetType().Name, e.Entity as IAggregateItem))
+            .Select(e => new BusinessLogPlanner.EntrySnapshot(e, IsBeingSoftDeleted(e) ? EntityState.Deleted : e.State, e.Entity.GetType().Name, e.Entity as IAggregateItem))
             .ToList();
 
         var result = await base.SaveChangesAsync(cancellationToken);
@@ -271,4 +281,8 @@ public class HekucoreappDbContext : IdentityDbContext<ApplicationUser>
 
         return result;
     }
+
+    // Marking a record as deleted is an update for the database, but the log should say "deleted".
+    private static bool IsBeingSoftDeleted(EntityEntry entry) =>
+        entry.State == EntityState.Modified && entry.Entity is ISoftDeletable { IsDeleted: true };
 }

@@ -25,7 +25,8 @@
     "persons": "Personas",
     "settings": "Configuración",
     "loggingSettings": "Registro",
-    "systemLogs": "Bitácora"
+    "systemLogs": "Bitácora",
+    "household": "Hogar"
   },
   "landing": {
     "title": "Aprende, enseña, crece",
@@ -302,5 +303,112 @@
     "notLinked": "Sin cuenta de usuario vinculada",
     "existingMatchLinkable": "Ya existe una persona con este documento — al guardar se vinculará a tu cuenta con su información existente.",
     "existingMatchConflict": "Esta persona ya existe y no se puede vincular. Contacta al administrador."
+  },
+  "household": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "deleteTitle": "Eliminar",
+    "deleteMessage": "¿Eliminar \"{{name}}\"?",
+    "empty": "Aún no hay nada aquí",
+    "all": "Todos",
+    "search": "Buscar texto",
+    "name": "Nombre",
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "date": "Fecha",
+    "period": "Periodo",
+    "type": "Tipo",
+    "account": "Cuenta",
+    "fromAccount": "Cuenta de origen",
+    "toAccount": "Cuenta de destino",
+    "amount": "Valor",
+    "credit": "Valor crédito",
+    "currency": "Moneda",
+    "category": "Categoría",
+    "location": "Localización",
+    "event": "Evento",
+    "actor": "Gestor",
+    "description": "Descripción",
+    "comments": "Comentarios",
+    "status": "Estado",
+    "types": {
+      "Income": "Ingreso",
+      "Expense": "Gasto",
+      "Transfer": "Traslado",
+      "Loan": "Préstamo",
+      "Repayment": "Pago de préstamo",
+      "Adjustment": "Ajuste"
+    },
+    "typeHints": {
+      "Income": "Entra dinero",
+      "Expense": "Sale dinero",
+      "Transfer": "Mueve dinero sin crear deuda",
+      "Loan": "La cuenta de origen presta",
+      "Repayment": "La cuenta de origen devuelve",
+      "Adjustment": "Corrige una cuenta (+ o −)"
+    },
+    "statuses": {
+      "Pending": "Pendiente",
+      "Confirmed": "Confirmada"
+    },
+    "accountTypes": {
+      "Fund": "Fondo",
+      "Investment": "Inversión",
+      "Person": "Persona"
+    },
+    "accountTypeHints": {
+      "Fund": "Dinero reservado para un fin",
+      "Investment": "Por ejemplo, un CDT",
+      "Person": "Solo guarda deudas, no dinero"
+    },
+    "form": {
+      "missing": "Completa los campos obligatorios.",
+      "amountInvalid": "Revisa el valor.",
+      "farFromPeriod": "La fecha está lejos de este periodo",
+      "pending": "Pendiente: no contarla aún en los saldos",
+      "saveAndAdd": "Guardar y agregar otra"
+    },
+    "transactions": {
+      "title": "Transacciones",
+      "new": "Nueva transacción",
+      "edit": "Editar transacción",
+      "needAccount": "Primero crea una cuenta, en la pestaña Cuentas.",
+      "periodClosed": "El periodo está cerrado"
+    },
+    "accounts": {
+      "title": "Cuentas",
+      "new": "Nueva cuenta",
+      "edit": "Editar cuenta",
+      "total": "Dinero total",
+      "balance": "Saldo",
+      "debts": "Deudas",
+      "isOwed": "le deben",
+      "owes": "debe",
+      "person": "Persona registrada"
+    },
+    "periods": {
+      "title": "Periodos",
+      "hint": "Un periodo cerrado no se puede modificar hasta reabrirlo.",
+      "pending": "pendientes",
+      "difference": "Diferencia",
+      "Open": "Abierto",
+      "Closed": "Cerrado",
+      "close": "Cerrar",
+      "reopen": "Reabrir",
+      "closeTitle": "Cerrar periodo",
+      "closeMessage": "¿Cerrar {{period}}? Sus transacciones no se podrán modificar mientras esté cerrado.",
+      "reopenTitle": "Reabrir periodo",
+      "reopenMessage": "¿Reabrir {{period}}? Sus transacciones se podrán modificar de nuevo."
+    },
+    "setup": {
+      "title": "Listas",
+      "categories": "Categorías",
+      "locations": "Localizaciones",
+      "events": "Eventos",
+      "newName": "Nuevo nombre",
+      "add": "Agregar"
+    }
   }
 }

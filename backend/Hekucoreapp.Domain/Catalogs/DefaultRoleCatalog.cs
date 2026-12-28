@@ -9,6 +9,7 @@ public static class DefaultRoleCatalog
         ("UserManagementRole", nameof(UserManagementPermission), AllActions<UserManagementPermission>()),
         ("UserManagementRole", nameof(PersonsPermission), AllActions<PersonsPermission>()),
         ("PersonManagementRole", nameof(PersonsPermission), AllActions<PersonsPermission>()),
+        ("HouseholdRole", nameof(LedgerPermission), AllActions<LedgerPermission>()),
     ];
 
     private static string[] AllActions<TEnum>() where TEnum : struct, Enum => Enum.GetNames<TEnum>();
