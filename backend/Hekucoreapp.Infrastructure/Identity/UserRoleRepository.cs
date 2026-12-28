@@ -1,6 +1,7 @@
 using Hekucoreapp.Domain.Exceptions;
 using Hekucoreapp.Application.Interfaces;
 using Hekucoreapp.Application.Resources;
+using Hekucoreapp.Domain.Common;
 using Hekucoreapp.Domain.Entities;
 using Hekucoreapp.Domain.Models;
 using Hekucoreapp.Infrastructure.Data;
@@ -26,12 +27,13 @@ public class UserRoleRepository : IUserRoleRepository
     public async Task<IList<string>> GetActiveRoleNamesAsync(string userId)
     {
         var now = DateTime.UtcNow;
+        var dayOver = ChosenDay.OverCutoff(now); // a role works through its whole expiry day
 
         var roleIds = await _context.UserRoleAssignments
             .Where(ur => ur.UserId == userId
                 && ur.RevokedAt == null
                 && (ur.StartsAt == null || ur.StartsAt <= now)
-                && (ur.ExpiresAt == null || ur.ExpiresAt > now))
+                && (ur.ExpiresAt == null || ur.ExpiresAt > dayOver))
             .Select(ur => ur.RoleId)
             .ToListAsync();
 
@@ -135,7 +137,7 @@ public class UserRoleRepository : IUserRoleRepository
             StartsAt = ur.StartsAt,
             ExpiresAt = ur.ExpiresAt,
             IsPending = ur.StartsAt != null && ur.StartsAt > now,
-            IsExpired = ur.ExpiresAt != null && ur.ExpiresAt <= now,
+            IsExpired = ur.ExpiresAt != null && ur.ExpiresAt <= ChosenDay.OverCutoff(now),
             CreatedAt = ur.CreatedAt,
             CreatedByName = actorNames.GetValueOrDefault(ur.CreatedBy, ur.CreatedBy),
             UpdatedAt = ur.UpdatedAt,

@@ -27,11 +27,15 @@ public class PersonRepository : IPersonRepository
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            var search = query.Search.ToLower();
+            // Each word must match some field, so a full name ("Jane Doe") finds a person whose
+            // first name has one word and last name the other, in either order.
+            foreach (var word in query.Search.ToLower().Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            {
                 personsQuery = personsQuery.Where(p =>
-                p.FirstName.ToLower().Contains(search) ||
-                p.LastName.ToLower().Contains(search) ||
-                (p.DocumentId != null && p.DocumentId.ToLower().Contains(search)));
+                    p.FirstName.ToLower().Contains(word) ||
+                    p.LastName.ToLower().Contains(word) ||
+                    (p.DocumentId != null && p.DocumentId.ToLower().Contains(word)));
+            }
         }
 
         if (query.CountryId.HasValue)

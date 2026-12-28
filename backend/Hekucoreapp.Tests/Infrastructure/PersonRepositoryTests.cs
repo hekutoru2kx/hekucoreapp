@@ -37,6 +37,26 @@ public class PersonRepositoryTests
     private static PersonRepository CreateRepository(HekucoreappDbContext context) =>
         new(context, Mock.Of<IStringLocalizer<Messages>>());
 
+    [Theory]
+    [InlineData("Jane Doe", new[] { 1 })]
+    [InlineData("doe jane", new[] { 1 })]
+    [InlineData("jane 123", new[] { 1 })]
+    [InlineData("jane", new[] { 1, 2 })]
+    [InlineData("jane nobody", new int[0])]
+    public async Task GetPersonsAsync_Finds_A_Person_By_Full_Name(string search, int[] expectedIds)
+    {
+        await using var context = CreateContext(nameof(GetPersonsAsync_Finds_A_Person_By_Full_Name) + search);
+        context.Persons.AddRange(
+            new Person { Id = 1, FirstName = "Jane", LastName = "Doe", DocumentId = "12345" },
+            new Person { Id = 2, FirstName = "Jane", LastName = "Smith" },
+            new Person { Id = 3, FirstName = "John", LastName = "Doe" });
+        await context.SaveChangesAsync();
+
+        var result = await CreateRepository(context).GetPersonsAsync(new PersonListQuery { Search = search, Page = 1, PageSize = 10 });
+
+        Assert.Equal(expectedIds, result.Items.Select(p => p.Id).Order());
+    }
+
     // Five people share a last name and are inserted out of Id order. Paging through them two
     // at a time must show each exactly once, in a stable order — without a unique tie-breaker
     // the order of tied rows is undefined and a row can appear on two pages or on none.
