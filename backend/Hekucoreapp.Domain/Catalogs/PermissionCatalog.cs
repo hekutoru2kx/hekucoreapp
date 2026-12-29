@@ -11,6 +11,5 @@ public static class PermissionCatalog
         (nameof(PersonsPermission), typeof(PersonsPermission)),
         (nameof(AppSettingsPermission), typeof(AppSettingsPermission)),
         (nameof(LoggingSettingsPermission), typeof(LoggingSettingsPermission)),
-        (nameof(LedgerPermission), typeof(LedgerPermission)),
     ];
 }

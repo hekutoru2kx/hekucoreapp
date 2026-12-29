@@ -1,4 +1,3 @@
-using Hekucoreapp.Domain.Catalogs;
 using Hekucoreapp.Domain.Constants;
 using Hekucoreapp.Domain.Exceptions;
 using Hekucoreapp.Application.Interfaces;
@@ -53,7 +52,6 @@ public class TokenService : ITokenService
 
             foreach (var claim in await _roleManager.GetClaimsAsync(role))
             {
-                if (!OptionalModuleCatalog.IsEnabled(claim.Type, key => _configuration[key])) continue;
                 if (addedPermissionClaims.Add((claim.Type, claim.Value)))
                     claims.Add(claim);
             }

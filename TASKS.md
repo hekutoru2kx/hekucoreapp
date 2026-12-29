@@ -1,75 +1,10 @@
 # Tasks
 
 Single source of truth for this project's tasks. Structure is shared across the whole
-family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queued work,
+family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind, vivendappserver): **Pending** = queued work,
 **Deferred** = intentionally postponed with a stated trigger, **Done** = shipped.
 
 ## Pending
-
-- [ ] **Household module: home ledger, offline mobile app and home management** — requested 2026-12-28. Phases 1 (commit a16a27d), 2 (14e152e), 3 (691b589), 4 (bc7020d) and 5 are done (2026-12-28). The user confirmed the import and the reports in production on 2026-12-28.
-  **Decision 2026-12-29 (user):** VivendApp becomes an independent project with its own multi-tenant server, database and Azure address. It is the immediate next task; the details and open questions are in `D:\vivendapp\TASKS.md`. Don't start phase 7 here before that.
-  **Decisions (user, 2026-12-28):**
-  - Built inside the two cores, not as new projects, because each new project would need its own database. It is a separate module (`Household` folders) that can be switched off or removed.
-  - Mobile: one Angular + Capacitor app, **VivendApp** (own repo, own folder), that works with both backends, with SQLite on the phone.
-  - Everyone in the household sees every account for now. Private accounts are wanted later (phase 9).
-  - Accounts are funds, investments and people, as in the user's spreadsheet. An optional "paid with" (bank or card) can come later.
-  - No saved distribution template: the split of the common account is done by hand, its percentages change, and money may stay in it.
-  - No photos on transactions, so `ContentItem.OwnerId` stays an `int`.
-  - The spreadsheet (`HMAccounting.xlsx`) is a guide to the data. Cleaning it up is not a goal.
-
-  **How it works:**
-  - A transaction has one entry per account touched, each with cash and credit. A loan moves cash and records the debt; paying it back is the same operation in the other direction. A person's account holds debts only.
-  - Amounts are whole minor units (cents). Balances are always added up, never stored.
-  - The period (`202612`) is chosen by the user; it is often not the month of the date. Only closed periods have a row, and a closed one accepts no changes.
-  - Ready for offline use: ids created by the client, soft delete, and a version that goes up on every save (an old copy gets a 409).
-
-  **Phases:**
-  - [x] 1. Ledger in hekucoreapp: accounts, categories, locations, events, periods (close and reopen), transactions, balances, web screens.
-  - [x] 2. Import of the spreadsheet (Household → Transactions → Import). Checked 2026-12-28 with the real file on a throwaway database: 4,635 rows, and cash, credit and row count match the sheet in all 248 account-period pairs.
-  - [x] 3. Reports (Household → Reports): income and expenses by category, event, period, location, person or account, with filters, a month chart and links to the transactions behind each number; and who owes whom. Checked 2026-12-28 against the imported data on a throwaway database: the change in money matches the sheet in all 49 periods.
-  - [x] 4. Port to hekutenantcoreapp (2026-12-28; its `TASKS.md` lists what is different there). From now on, a change in the module goes to both repos.
-  - [x] 5. Sync API and phone sessions, in both cores (2026-12-28; see "Sync" and "Phone sessions" below). Checked on a throwaway PostgreSQL with the real spreadsheet imported: 8 writers at once while a phone downloads and nothing is missed; the same change sent 6 times at once is saved once; the balances computed from the download match the server. (commit af1fbce) Not checked by hand in this repo's production.
-  - [ ] 6. VivendApp for Android ("Rules for the mobile app" below), used next to the spreadsheet for one full period before retiring it. Built and checked in the emulator (6a–6c, 2026-12-28, commits 1bbfd7f and 1224c5c of its repo; details in the `TASKS.md` of its repo). Left: 6d, that full period, by the user.
-  - [ ] 7. Home management, each with API, web and mobile: vehicle fuel log (price per gallon, gallons, odometer km, total paid; shows km per gallon and creates the expense); vehicle maintenance history; budgets; recurring payments (created as pending transactions); shopping lists and shopping templates.
-  - [ ] 8. VivendApp for iOS (moved after home management by the user, 2026-12-28). Building it needs macOS (a Mac or a cloud build), and distribution needs a paid Apple Developer account.
-  - [ ] 9. Private accounts. Affects balances, lists and sync: an account that becomes private must also disappear from the other phones.
-
-  **Importing the spreadsheet:**
-  - Choosing the file shows a preview and saves nothing. It creates the accounts, categories, locations, events and people that are missing, and closes the periods whose rows are all CERRADO.
-  - The user chooses who each "Gestor" is: an existing person, a new one, or nobody.
-  - Two rows become one transfer or loan only when that gives exactly the same amounts; otherwise each row stays on its own.
-  - Importing the file again adds only the new rows. A row is recognised by its content (not its status), so a row **changed in the sheet** after importing comes in as a new one: correct it in the app instead.
-  - Rows for a period that is already closed in the app are skipped and listed. All or nothing: if something fails, nothing is saved.
-  - Dates that look wrong but are valid (about 42 with a different year from their period) are kept as they are.
-
-  **Reports:**
-  - Confirmed transactions only. "Other" is money moved without being income or expense: transfers, loans, adjustments and the shares paid out from the common account ("Distribución"). Income − expenses + other is always the real change in the money.
-  - Who owes whom: the total of each account is certain; who the other account is comes from loans. Rows imported without the other account are matched when the amounts allow it (`LedgerDebts`), otherwise the report says "not recorded".
-
-  **Sync** (`api/household/ledger/sync/changes`):
-  - Every save gives each changed record the next change number, from a single counter row (`ledger_change_counters`) that stays locked until the save ends. That way numbers appear in order and a phone can't skip one. Always save through `HouseholdServiceBase.SaveAsync`; a record saved another way gets no number.
-  - `GET ?after=N&limit=500` returns what changed after N, deleted records included, in pages (`hasMore`). `reset` = the phone's number is from another database: it must drop its copy and use this answer as a start.
-  - `POST` receives up to 200 changes, each saved on its own: `Applied`, `Conflict` (someone else changed it first) or `Rejected` with a `code` (`PeriodClosed`, `NameTaken`…). A repeated `changeId` is recognised (`ledger_synced_changes`) and answered as saved. After one change of a record fails, the later ones of that record in the same request are rejected too.
-  - 400 = never send it again; 401 = sign in or refresh; 500 = temporary, try later.
-
-  **Phone sessions** (`device_sessions`, not part of the module):
-  - `login` and `google` with a `deviceName` also return a `refreshToken`. `POST api/auth/refresh` exchanges it for a new access token and a new refresh token. It lasts 90 days since the last use. The web app does not use this.
-  - The previous token is still accepted, because an answer can get lost. An older one ends the session, because it may have been copied.
-  - The profile page lists the phones and can sign one out; it stops working at once. Changing or resetting the password signs out all of them.
-
-  **Rules for the mobile app (phase 6):**
-  - One refresh at a time, and save the new refresh token before using the access token. Only a 401 signs the person out.
-  - Send the pending changes in order, then download. Remove a change from the queue only after its answer.
-  - A second edit made offline is based on the version the first one will leave (version + 1).
-  - A page can mention a record that comes in a later page, so store them without strict references until `hasMore` is false.
-  - Keep the copy and the queue separate per server.
-  - The app's origin is not the server's: it needs CORS or Capacitor's native HTTP.
-
-  **Turn it on:** `Modules:Household` = `true` (in Azure: `Modules__Household`). It is `false` in `appsettings.json` and `true` in Development. When off, `TokenService` leaves the ledger permissions out of every token. Changes apply from the next sign-in. Members other than Admin need the `HouseholdRole` role.
-
-  **Remove it from a fork:** delete the `Household` folders (Domain, Application, Infrastructure, Api/Controllers, Tests) and `frontend/src/app/household`; then remove `LedgerPermission` (enum, `PermissionCatalog`, `DefaultRoleCatalog`, `OptionalModuleCatalog`), `ApplyHousehold()` in the DbContext, `AddHousehold()` in `Program.cs`, the `household` route, menu link and i18n texts, and add a migration that drops the tables. Phone sessions can stay: they are independent of the module.
-
-  **Limits today:** a transfer or loan needs two accounts in the same currency. The transaction's currency is its account's.
 
 - [ ] **Production checks waiting for test data (low priority)** — found 2026-12-27. **Decision 2026-12-27 (user): keep this visible, but it is not a priority; more test data is needed first.** These changes were deployed on 2026-12-27 and pass their automated tests, but nobody has confirmed them by hand in production: A role still works on its expiry day and stops the day after.
 
@@ -94,6 +29,8 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
 - [ ] **Signed-license-file tech enforcement for the core** — The user decided (2026-09-02) to add software licensing / entitlement enforcement to the hekucoreapp core, postponed until the core has a complete feature set. Technical design is agreed (don't re-litigate): offline signed license file (`{ payload, signature, alg:"RS256", kid }`), private `LicenseGen` CLI holds the RSA-2048 key, in-app verifier ships only the embedded public key; `LicenseClaims` record in Domain, `ILicenseService`/`FileLicenseService` singleton in Infrastructure verifying once at startup; `LicenseEnforcementMiddleware` beside `ActiveUserMiddleware` (402 on Missing/Invalid/Expired, `X-License-Warning` on Grace), module gating via the `PermissionCatalog.Modules` authorization loop, seat check in `UserManagementService`, `GET /api/license` for the frontend; ship disabled/log-only until deliberately flipped on. Full design: `d--hekucoreapp` memory `project_licensing_enforcement_todo`. Legal license model deliberately left open. _Trigger: the core stabilises / a product built on it needs a monetization path._
 
 ## Done
+
+- [x] **Done: the `Household` module was removed (2026-12-29)** — decision by the user the same day: it lives only in VivendApp's own server (`D:\vivendappserver`), and this project goes back to being a template. Its data was not moved, also by decision: the spreadsheet is imported there again. The migration `RemoveHousehold` drops the 10 tables, the `LedgerPermission` permissions and `HouseholdRole`. Everything only the module used went with it (optional modules, record versions, soft delete in the log). Phone sessions (`device_sessions`, "Phones" in the profile) stay, because they don't depend on it. The module's old plan is in this file's git history, and the current one in `TASKS.md` of vivendappserver.
 
 - [x] **Done: emails are queued in the database and sent in the background, with MailKit (2026-12-27, commit a131d05)** — decisions by the user the same day: a database queue, with encrypted bodies. A request only writes to `outbox_emails`; `EmailOutboxHostedService` sends right away, at startup and every minute. Five attempts (after waits of 1, 5, 15 and 60 minutes), then `Failed` plus an error in the log. Sign-up saves everything in one transaction (`IUnitOfWork`), so no account is left without its email. Bodies are erased after sending, rows deleted after 30 days. Things to know: (1) the encryption key comes from `Jwt:Key`; changing it makes waiting emails unreadable, and they fail after 48 hours. (2) Each instance only sends emails written with its own key, because a local run shares the production database. If the local `Jwt:Key` equals production's, a local run also sends production's emails. (3) `Email:SmtpSecurity` is only for a local test server. Tested on a throwaway database with a fake mail server: server down, rejected address and a failed queue; several instances at once was tested in hekucoreapp. Same in all 4 repos.
 

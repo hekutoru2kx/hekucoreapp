@@ -31,6 +31,5 @@ export const routes: Routes = [
   { path: 'admin/roles', component: RoleManagement, canActivate: [authGuard, claimGuard('RolesPermission', 'Read')] },
   { path: 'admin/settings', component: AppSettingsPage, canActivate: [authGuard, claimGuard('AppSettingsPermission', 'Read')] },
   { path: 'admin/logging-settings', component: LoggingSettingsPage, canActivate: [authGuard, claimGuard('LoggingSettingsPermission', 'Read')] },
-  { path: 'admin/logs', component: SystemLogsPage, canActivate: [authGuard, claimGuard('LoggingSettingsPermission', 'Read')] },
-  { path: 'household', loadChildren: () => import('./household/household.routes').then((m) => m.householdRoutes) }
+  { path: 'admin/logs', component: SystemLogsPage, canActivate: [authGuard, claimGuard('LoggingSettingsPermission', 'Read')] }
 ];
