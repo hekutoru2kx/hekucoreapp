@@ -357,6 +357,60 @@ namespace Hekucoreapp.Infrastructure.Migrations
                     b.ToTable("deleted_accounts", (string)null);
                 });
 
+            modelBuilder.Entity("Hekucoreapp.Domain.Entities.DeviceSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DeviceName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("device_name");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTime>("LastUsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_used_at");
+
+                    b.Property<string>("PreviousTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("previous_token_hash");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<string>("TokenHash")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_device_sessions");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_device_sessions_user_id");
+
+                    b.ToTable("device_sessions", (string)null);
+                });
+
             modelBuilder.Entity("Hekucoreapp.Domain.Entities.LoggingCategorySettings", b =>
                 {
                     b.Property<int>("Id")
@@ -858,6 +912,10 @@ namespace Hekucoreapp.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<long>("ChangeNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("change_number");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -917,6 +975,9 @@ namespace Hekucoreapp.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_ledger_accounts");
 
+                    b.HasIndex("ChangeNumber")
+                        .HasDatabaseName("ix_ledger_accounts_change_number");
+
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_ledger_accounts_created_at");
 
@@ -942,6 +1003,10 @@ namespace Hekucoreapp.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<long>("ChangeNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("change_number");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -987,6 +1052,9 @@ namespace Hekucoreapp.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_ledger_categories");
 
+                    b.HasIndex("ChangeNumber")
+                        .HasDatabaseName("ix_ledger_categories_change_number");
+
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_ledger_categories_created_at");
 
@@ -999,6 +1067,22 @@ namespace Hekucoreapp.Infrastructure.Migrations
                         .HasDatabaseName("ix_ledger_categories_updated_at");
 
                     b.ToTable("ledger_categories", (string)null);
+                });
+
+            modelBuilder.Entity("Hekucoreapp.Domain.Household.Entities.LedgerChangeCounter", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<long>("LastNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_number");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ledger_change_counters");
+
+                    b.ToTable("ledger_change_counters", (string)null);
                 });
 
             modelBuilder.Entity("Hekucoreapp.Domain.Household.Entities.LedgerEntry", b =>
@@ -1045,6 +1129,10 @@ namespace Hekucoreapp.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<long>("ChangeNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("change_number");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -1089,6 +1177,9 @@ namespace Hekucoreapp.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_ledger_events");
 
+                    b.HasIndex("ChangeNumber")
+                        .HasDatabaseName("ix_ledger_events_change_number");
+
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_ledger_events_created_at");
 
@@ -1108,6 +1199,10 @@ namespace Hekucoreapp.Infrastructure.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<long>("ChangeNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("change_number");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1153,6 +1248,9 @@ namespace Hekucoreapp.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_ledger_locations");
 
+                    b.HasIndex("ChangeNumber")
+                        .HasDatabaseName("ix_ledger_locations_change_number");
+
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_ledger_locations_created_at");
 
@@ -1172,6 +1270,10 @@ namespace Hekucoreapp.Infrastructure.Migrations
                     b.Property<int>("Code")
                         .HasColumnType("integer")
                         .HasColumnName("code");
+
+                    b.Property<long>("ChangeNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("change_number");
 
                     b.Property<DateTime?>("ClosedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1209,6 +1311,9 @@ namespace Hekucoreapp.Infrastructure.Migrations
                     b.HasKey("Code")
                         .HasName("pk_ledger_periods");
 
+                    b.HasIndex("ChangeNumber")
+                        .HasDatabaseName("ix_ledger_periods_change_number");
+
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_ledger_periods_created_at");
 
@@ -1216,6 +1321,30 @@ namespace Hekucoreapp.Infrastructure.Migrations
                         .HasDatabaseName("ix_ledger_periods_updated_at");
 
                     b.ToTable("ledger_periods", (string)null);
+                });
+
+            modelBuilder.Entity("Hekucoreapp.Domain.Household.Entities.LedgerSyncedChange", b =>
+                {
+                    b.Property<Guid>("ChangeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("change_id");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<Guid>("RecordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("record_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("ChangeId")
+                        .HasName("pk_ledger_synced_changes");
+
+                    b.ToTable("ledger_synced_changes", (string)null);
                 });
 
             modelBuilder.Entity("Hekucoreapp.Domain.Household.Entities.LedgerTransaction", b =>
@@ -1231,6 +1360,10 @@ namespace Hekucoreapp.Infrastructure.Migrations
                     b.Property<Guid?>("CategoryId")
                         .HasColumnType("uuid")
                         .HasColumnName("category_id");
+
+                    b.Property<long>("ChangeNumber")
+                        .HasColumnType("bigint")
+                        .HasColumnName("change_number");
 
                     b.Property<string>("Comments")
                         .HasMaxLength(2000)
@@ -1310,6 +1443,9 @@ namespace Hekucoreapp.Infrastructure.Migrations
 
                     b.HasIndex("CategoryId")
                         .HasDatabaseName("ix_ledger_transactions_category_id");
+
+                    b.HasIndex("ChangeNumber")
+                        .HasDatabaseName("ix_ledger_transactions_change_number");
 
                     b.HasIndex("CreatedAt")
                         .HasDatabaseName("ix_ledger_transactions_created_at");
@@ -1618,6 +1754,16 @@ namespace Hekucoreapp.Infrastructure.Migrations
                         .HasConstraintName("fk_content_items_stored_files_stored_file_id");
 
                     b.Navigation("StoredFile");
+                });
+
+            modelBuilder.Entity("Hekucoreapp.Domain.Entities.DeviceSession", b =>
+                {
+                    b.HasOne("Hekucoreapp.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_device_sessions_asp_net_users_user_id");
                 });
 
             modelBuilder.Entity("Hekucoreapp.Domain.Entities.Person", b =>

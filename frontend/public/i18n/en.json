@@ -304,6 +304,14 @@
     "existingMatchLinkable": "A person with this document already exists — saving will link it to your account with its existing information.",
     "existingMatchConflict": "This person already exists and can't be linked. Contact the administrator."
   },
+  "devices": {
+    "title": "Phones",
+    "hint": "Where your session stays open",
+    "lastUsed": "Last used: {{date}}",
+    "signOut": "Sign out",
+    "signOutMessage": "\"{{name}}\" will have to sign in again. Changes it has not sent yet stay on the phone.",
+    "cancel": "Cancel"
+  },
   "household": {
     "save": "Save",
     "cancel": "Cancel",

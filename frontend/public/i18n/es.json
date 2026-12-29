@@ -304,6 +304,14 @@
     "existingMatchLinkable": "Ya existe una persona con este documento — al guardar se vinculará a tu cuenta con su información existente.",
     "existingMatchConflict": "Esta persona ya existe y no se puede vincular. Contacta al administrador."
   },
+  "devices": {
+    "title": "Teléfonos",
+    "hint": "Donde tu sesión sigue abierta",
+    "lastUsed": "Último uso: {{date}}",
+    "signOut": "Cerrar sesión",
+    "signOutMessage": "\"{{name}}\" tendrá que iniciar sesión de nuevo. Los cambios que aún no ha enviado se quedan en el teléfono.",
+    "cancel": "Cancelar"
+  },
   "household": {
     "save": "Guardar",
     "cancel": "Cancelar",

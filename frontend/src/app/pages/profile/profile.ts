@@ -19,6 +19,7 @@ import { Theme } from '../../services/theme';
 import { environment } from '../../../environments/environment';
 import { PersonForm, PersonFormData } from '../../components/person-form/person-form';
 import { AvatarUpload } from '../../components/avatar-upload/avatar-upload';
+import { DeviceSessions } from '../../components/device-sessions/device-sessions';
 import { toYmd } from '../../shared/datetime-split';
 
 export interface UserProfile {
@@ -65,7 +66,8 @@ export interface PersonData {
     MatProgressBarModule,
     TranslocoModule,
     PersonForm,
-    AvatarUpload
+    AvatarUpload,
+    DeviceSessions
   ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',

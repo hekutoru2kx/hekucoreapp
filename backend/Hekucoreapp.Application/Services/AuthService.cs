@@ -123,6 +123,32 @@ public class AuthService : IAuthService
         };
     }
 
+    public async Task<AuthResult> IssueForDeviceAsync(string userId, Guid deviceSessionId)
+    {
+        var (userName, roles, mustChangePassword, preferredTheme, preferredLanguage) = await _userRepository.GetUserInfoAsync(userId);
+        var email = (await _userRepository.GetProfileAsync(userId)).Email;
+        var token = await _tokenService.GenerateTokenAsync(new GenerateTokenRequest
+        {
+            UserId = userId,
+            Email = email,
+            UserName = userName,
+            Roles = roles,
+            DeviceSessionId = deviceSessionId
+        });
+
+        return new AuthResult
+        {
+            Token = token,
+            UserId = userId,
+            Email = email,
+            UserName = userName,
+            Roles = roles,
+            MustChangePassword = mustChangePassword,
+            PreferredTheme = preferredTheme,
+            PreferredLanguage = preferredLanguage
+        };
+    }
+
     public async Task ConfirmEmailAsync(string userId, string token)
     {
         var confirmed = await _userRepository.ConfirmEmailAsync(userId, token);

@@ -42,6 +42,19 @@ public static class HouseholdModelConfiguration
             entity.Property(p => p.Code).ValueGeneratedNever();
             entity.Property(p => p.Status).HasConversion<string>().HasMaxLength(20);
             entity.Property(p => p.Version).IsConcurrencyToken();
+            entity.HasIndex(p => p.ChangeNumber);
+        });
+
+        modelBuilder.Entity<LedgerChangeCounter>(entity =>
+        {
+            entity.HasKey(c => c.Id);
+            entity.Property(c => c.Id).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<LedgerSyncedChange>(entity =>
+        {
+            entity.HasKey(c => c.ChangeId);
+            entity.Property(c => c.ChangeId).ValueGeneratedNever();
         });
 
         ConfigureRecord<LedgerTransaction>(modelBuilder, entity =>
@@ -84,6 +97,7 @@ public static class HouseholdModelConfiguration
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).ValueGeneratedNever();
             entity.Property(e => e.Version).IsConcurrencyToken();
+            entity.HasIndex(e => e.ChangeNumber);
             Expression<Func<T, bool>> notDeleted = e => !e.IsDeleted;
             entity.HasQueryFilter(notDeleted);
             configure(entity);

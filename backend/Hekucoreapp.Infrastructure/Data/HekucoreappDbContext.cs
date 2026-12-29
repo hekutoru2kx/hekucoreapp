@@ -23,6 +23,7 @@ public class HekucoreappDbContext : IdentityDbContext<ApplicationUser>
     internal bool LogEachChange { get; set; } = true;
 
     public DbSet<AppInfo> AppInfos => Set<AppInfo>();
+    public DbSet<DeviceSession> DeviceSessions => Set<DeviceSession>();
     public DbSet<AppSettings> AppSettings => Set<AppSettings>();
 
     // Six fixed rows (one per LogCategory) plus a singleton retention row, see
@@ -100,6 +101,21 @@ public class HekucoreappDbContext : IdentityDbContext<ApplicationUser>
             entity.Property(e => e.Status).HasConversion<string>();
             entity.Property(e => e.AttemptCount).IsConcurrencyToken();
             entity.HasIndex(e => new { e.Status, e.NextAttemptAt });
+        });
+
+        // DeviceSession — a phone that stays signed in (see DeviceSessionService).
+        modelBuilder.Entity<DeviceSession>(entity =>
+        {
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.Id).ValueGeneratedNever();
+            entity.Property(s => s.DeviceName).HasMaxLength(100);
+            entity.Property(s => s.TokenHash).HasMaxLength(64).IsConcurrencyToken();
+            entity.Property(s => s.PreviousTokenHash).HasMaxLength(64);
+            entity.HasIndex(s => s.UserId);
+            entity.HasOne<ApplicationUser>()
+                .WithMany()
+                .HasForeignKey(s => s.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         // Person

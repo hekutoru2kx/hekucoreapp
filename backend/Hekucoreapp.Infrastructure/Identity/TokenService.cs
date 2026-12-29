@@ -1,4 +1,5 @@
 using Hekucoreapp.Domain.Catalogs;
+using Hekucoreapp.Domain.Constants;
 using Hekucoreapp.Domain.Exceptions;
 using Hekucoreapp.Application.Interfaces;
 using Hekucoreapp.Application.Resources;
@@ -37,6 +38,9 @@ public class TokenService : ITokenService
             new Claim(JwtRegisteredClaimNames.Email, request.Email),
             new Claim("userName", request.UserName)
         };
+
+        if (request.DeviceSessionId is { } sessionId)
+            claims.Add(new Claim(DeviceClaims.SessionId, sessionId.ToString()));
 
         var addedPermissionClaims = new HashSet<(string Type, string Value)>();
 
