@@ -6,10 +6,10 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
 
 ## Pending
 
-- [ ] **Household module: home ledger, offline mobile app and home management** — requested 2026-12-28. Phases 1 (commit a16a27d), 2 (14e152e), 3 (691b589) and 4 are done (2026-12-28). The user confirmed the import and the reports in production on 2026-12-28.
+- [ ] **Household module: home ledger, offline mobile app and home management** — requested 2026-12-28. Phases 1 (commit a16a27d), 2 (14e152e), 3 (691b589), 4 (bc7020d) and 5 are done (2026-12-28). The user confirmed the import and the reports in production on 2026-12-28.
   **Decisions (user, 2026-12-28):**
   - Built inside the two cores, not as new projects, because each new project would need its own database. It is a separate module (`Household` folders) that can be switched off or removed.
-  - Mobile: one Angular + Capacitor app (own repo) that works with both backends, with SQLite on the phone.
+  - Mobile: one Angular + Capacitor app, **VivendApp** (own repo, own folder), that works with both backends, with SQLite on the phone.
   - Everyone in the household sees every account for now. Private accounts are wanted later (phase 9).
   - Accounts are funds, investments and people, as in the user's spreadsheet. An optional "paid with" (bank or card) can come later.
   - No saved distribution template: the split of the common account is done by hand, its percentages change, and money may stay in it.
@@ -27,10 +27,10 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
   - [x] 2. Import of the spreadsheet (Household → Transactions → Import). Checked 2026-12-28 with the real file on a throwaway database: 4,635 rows, and cash, credit and row count match the sheet in all 248 account-period pairs.
   - [x] 3. Reports (Household → Reports): income and expenses by category, event, period, location, person or account, with filters, a month chart and links to the transactions behind each number; and who owes whom. Checked 2026-12-28 against the imported data on a throwaway database: the change in money matches the sheet in all 49 periods.
   - [x] 4. Port to hekutenantcoreapp (2026-12-28; its `TASKS.md` lists what is different there). From now on, a change in the module goes to both repos.
-  - [ ] 5. Sync API in both cores: send queued changes, ask for "everything after change number N", refresh tokens that can be revoked per device (today's token lasts 8 hours). Tests for repeats, conflicts and changes that arrive for a closed period.
-  - [ ] 6. Android app, used next to the spreadsheet for one full period before retiring it.
-  - [ ] 7. iOS app. Building it needs macOS (a Mac or a cloud build), and distribution needs a paid Apple Developer account.
-  - [ ] 8. Home management, each with API, web and mobile: vehicle fuel log (price per gallon, gallons, odometer km, total paid; shows km per gallon and creates the expense); vehicle maintenance history; budgets; recurring payments (created as pending transactions); shopping lists and shopping templates.
+  - [x] 5. Sync API and phone sessions, in both cores (2026-12-28; see "Sync" and "Phone sessions" below). Checked on a throwaway PostgreSQL with the real spreadsheet imported: 8 writers at once while a phone downloads and nothing is missed; the same change sent 6 times at once is saved once; the balances computed from the download match the server. (commit af1fbce)
+  - [ ] 6. VivendApp for Android ("Rules for the mobile app" below), used next to the spreadsheet for one full period before retiring it.
+  - [ ] 7. Home management, each with API, web and mobile: vehicle fuel log (price per gallon, gallons, odometer km, total paid; shows km per gallon and creates the expense); vehicle maintenance history; budgets; recurring payments (created as pending transactions); shopping lists and shopping templates.
+  - [ ] 8. VivendApp for iOS (moved after home management by the user, 2026-12-28). Building it needs macOS (a Mac or a cloud build), and distribution needs a paid Apple Developer account.
   - [ ] 9. Private accounts. Affects balances, lists and sync: an account that becomes private must also disappear from the other phones.
 
   **Importing the spreadsheet:**
@@ -45,9 +45,28 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind): **Pending** = queue
   - Confirmed transactions only. "Other" is money moved without being income or expense: transfers, loans, adjustments and the shares paid out from the common account ("Distribución"). Income − expenses + other is always the real change in the money.
   - Who owes whom: the total of each account is certain; who the other account is comes from loans. Rows imported without the other account are matched when the amounts allow it (`LedgerDebts`), otherwise the report says "not recorded".
 
+  **Sync** (`api/household/ledger/sync/changes`):
+  - Every save gives each changed record the next change number, from a single counter row (`ledger_change_counters`) that stays locked until the save ends. That way numbers appear in order and a phone can't skip one. Always save through `HouseholdServiceBase.SaveAsync`; a record saved another way gets no number.
+  - `GET ?after=N&limit=500` returns what changed after N, deleted records included, in pages (`hasMore`). `reset` = the phone's number is from another database: it must drop its copy and use this answer as a start.
+  - `POST` receives up to 200 changes, each saved on its own: `Applied`, `Conflict` (someone else changed it first) or `Rejected` with a `code` (`PeriodClosed`, `NameTaken`…). A repeated `changeId` is recognised (`ledger_synced_changes`) and answered as saved. After one change of a record fails, the later ones of that record in the same request are rejected too.
+  - 400 = never send it again; 401 = sign in or refresh; 500 = temporary, try later.
+
+  **Phone sessions** (`device_sessions`, not part of the module):
+  - `login` and `google` with a `deviceName` also return a `refreshToken`. `POST api/auth/refresh` exchanges it for a new access token and a new refresh token. It lasts 90 days since the last use. The web app does not use this.
+  - The previous token is still accepted, because an answer can get lost. An older one ends the session, because it may have been copied.
+  - The profile page lists the phones and can sign one out; it stops working at once. Changing or resetting the password signs out all of them.
+
+  **Rules for the mobile app (phase 6):**
+  - One refresh at a time, and save the new refresh token before using the access token. Only a 401 signs the person out.
+  - Send the pending changes in order, then download. Remove a change from the queue only after its answer.
+  - A second edit made offline is based on the version the first one will leave (version + 1).
+  - A page can mention a record that comes in a later page, so store them without strict references until `hasMore` is false.
+  - Keep the copy and the queue separate per server.
+  - The app's origin is not the server's: it needs CORS or Capacitor's native HTTP.
+
   **Turn it on:** `Modules:Household` = `true` (in Azure: `Modules__Household`). It is `false` in `appsettings.json` and `true` in Development. When off, `TokenService` leaves the ledger permissions out of every token. Changes apply from the next sign-in. Members other than Admin need the `HouseholdRole` role.
 
-  **Remove it from a fork:** delete the `Household` folders (Domain, Application, Infrastructure, Api/Controllers, Tests) and `frontend/src/app/household`; then remove `LedgerPermission` (enum, `PermissionCatalog`, `DefaultRoleCatalog`, `OptionalModuleCatalog`), `ApplyHousehold()` in the DbContext, `AddHousehold()` in `Program.cs`, the `household` route, menu link and i18n texts, and add a migration that drops the tables.
+  **Remove it from a fork:** delete the `Household` folders (Domain, Application, Infrastructure, Api/Controllers, Tests) and `frontend/src/app/household`; then remove `LedgerPermission` (enum, `PermissionCatalog`, `DefaultRoleCatalog`, `OptionalModuleCatalog`), `ApplyHousehold()` in the DbContext, `AddHousehold()` in `Program.cs`, the `household` route, menu link and i18n texts, and add a migration that drops the tables. Phone sessions can stay: they are independent of the module.
 
   **Limits today:** a transfer or loan needs two accounts in the same currency. The transaction's currency is its account's.
 
