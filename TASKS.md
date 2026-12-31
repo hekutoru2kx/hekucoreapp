@@ -6,9 +6,6 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind, vivendappserver): **
 
 ## Pending
 
-- [ ] **The browser tab has no icon** — found 2026-12-30. `index.html` asks for `hekucoreapp_icon1254x1254.icon`, and the server answers 404 because it doesn't know
-  that extension. Fix: point it to `favicon.ico`, which is already in `frontend/public`, as the other projects do. Check first that it is the right picture.
-
 - [ ] **Production checks waiting for test data (low priority)** — found 2026-12-27. **Decision 2026-12-27 (user): keep this visible, but it is not a priority; more test data is needed first.** These changes were deployed on 2026-12-27 and pass their automated tests, but nobody has confirmed them by hand in production: A role still works on its expiry day and stops the day after.
 
 - [ ] **Ops: keep hekucoreapp's own database from pausing during idle periods (external keep-alive)** — found 2026-12-25 in gestamind. Gestamind's Supabase project paused after weeks without traffic (2026-09 → 2026-12) and had to be resumed by hand. If this app's database is also on Supabase's free tier, it is exposed to the same risk. Two things do NOT solve it. (1) The App Service Health check: on a Free F1 plan there's no evidence the pings run at all (no `HealthCheckStatus` metric). (2) Any in-app `BackgroundService`: it stops when the idle app is unloaded. The fix must run outside the app, every 1–3 days. Options: a scheduled GitHub Actions job running `SELECT 1` with the `DB_CONNECTION_STRING` secret (GitHub disables scheduled workflows after 60 days without repo activity, which is exactly the long-pause case); an Azure Functions timer calling `GET /health` (wakes both the app and the DB); or an external uptime/cron service hitting `/health`. Pick the same solution as gestamind's pending keep-alive item, so the whole family works the same way. First confirm which DB provider and plan this app uses. **Observation (updated 2026-12-26):** `GET /health` now exists in this repo and runs a real database check, so any of the three options can be used without new code here. **Outage 2026-12-25 → 2026-12-26 (proof of the risk):** this app's Supabase project was paused, so the app failed to start (500.30, `ENOTFOUND` from the pooler). The user resumed it 2026-12-26; a local run against it then started normally. **Decision 2026-12-27 (user): GitHub Actions, replacing the cron-job.org plan from earlier that day.** The private repo `hekutoru2kx/health-monitor` (local copy `D:\health-monitor`) calls `/health` on the five servers of the family once a day (about 07:17 Colombia time), with up to 5 tries so an idle app can wake up. If a link stays unhealthy, it opens an issue assigned to the user, and GitHub emails it. Tested 2026-12-27: simulated failure, email received, automatic close on recovery. No account or code change is needed here. **Still to do:** confirm after more than 7 idle days that the database didn't pause.
@@ -33,7 +30,10 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind, vivendappserver): **
 
 ## Done
 
-- [x] **Fixes for the whole family (2026-12-30)**, in the 5 servers unless noted:
+- [x] **The browser tab has an icon again (2026-12-31)**: the standard `favicon.ico`. The one before was a copy of ludemia's logo, named with an extension
+  the server doesn't know, so it answered 404.
+
+- [x] **Fixes for the whole family (2026-12-30, commits 5f77771 and 1d718c9)**, in the 5 servers unless noted:
   - Two deploys no longer run at the same time: `concurrency` in the workflow. One waits for the other and none is cancelled halfway; if a third one
     arrives, GitHub drops the one waiting, whose commits are in the newest. Pull requests have their own group.
   - Emails: every value inside a text goes through `EmailTemplates.Html`, so it is shown as it was typed. `EmailTemplatesTests` checks every
