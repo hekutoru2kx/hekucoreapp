@@ -30,6 +30,13 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind, vivendappserver): **
 
 ## Done
 
+- [x] **Limit of wrong passwords (2026-12-31)**, in the 5 servers: after 5 the account waits 15 minutes (`LoginLockout`), also for the phone's sign-in. Meanwhile not
+  even the right password enters, and the message is the same for a wrong password, a waiting account and one that doesn't exist. Signing in starts the
+  count again, and a password reset by an administrator ends the wait. Google sign-in and the sessions already open are not affected. No migration:
+  Identity already had the columns. The 15 minutes are also written in the message `InvalidCredentials`.
+- [x] **GitHub warns about vulnerable packages (2026-12-31)**: Dependabot alerts are on in the 5 servers and in `vivendapp`. They only warn; they don't open pull requests.
+- [x] **The workflow uses actions made for Node 24 (2026-12-31)**: checkout 7, setup-node 7, setup-dotnet 6 and azure/login 3. `package-manager-cache` is off, as before.
+
 - [x] **The browser tab has an icon again (2026-12-31)**: the standard `favicon.ico`. The one before was a copy of ludemia's logo, named with an extension
   the server doesn't know, so it answered 404.
 

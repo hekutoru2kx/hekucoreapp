@@ -84,7 +84,7 @@ builder.Services.AddDbContext<HekucoreappDbContext>((serviceProvider, options) =
 });
 
 // Identity
-builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(LoginLockout.Configure)
     .AddEntityFrameworkStores<HekucoreappDbContext>()
     .AddDefaultTokenProviders()
     .AddErrorDescriber<LocalizedIdentityErrorDescriber>();
