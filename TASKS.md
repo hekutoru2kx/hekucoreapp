@@ -47,6 +47,9 @@ family (ludemia, hekucoreapp, hekutenantcoreapp, gestamind, vivendappserver): **
   even the right password enters, and the message is the same for a wrong password, a waiting account and one that doesn't exist. Signing in starts the
   count again, and a password reset by an administrator ends the wait. Google sign-in and the sessions already open are not affected. No migration:
   Identity already had the columns. The 15 minutes are also written in the message `InvalidCredentials`.
+  Checked by the user in production (2026-12-31), also on the phone: a locked account keeps its open session, and a password reset signs it out.
+  Decision 2026-12-31 (user): one message for every case, because the log tells them apart: category Security, "Sign-in rejected: ...", with the
+  account, the attempt number and the time when the lock ends.
 - [x] **GitHub warns about vulnerable packages (2026-12-31)**: Dependabot alerts are on in the 5 servers and in `vivendapp`. They only warn; they don't open pull requests.
 - [x] **The workflow uses actions made for Node 24 (2026-12-31, commit 099b0f2)**: checkout 7, setup-node 7, setup-dotnet 6 and azure/login 3. `package-manager-cache` is off, as before.
 
